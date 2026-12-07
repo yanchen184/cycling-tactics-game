@@ -2,13 +2,13 @@ import { defineConfig } from '@playwright/test';
 import {
   API_ORIGIN,
   API_PORT,
-  FAKE_LOBBY_DB,
   GAME_BASE,
   GAME_ORIGIN,
   GAME_PORT,
+  LOBBY_DIR,
   LOBBY_ORIGIN,
   LOBBY_PORT,
-  LOBBY_PUBLIC,
+  LOBBY_STATE,
 } from '../../tests/lobby/lobbyTarget.mjs';
 
 export default defineConfig({
@@ -26,9 +26,10 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: `node tests/lobby/fakeLobby.mjs --public "${LOBBY_PUBLIC}" --db ${FAKE_LOBBY_DB} --port ${LOBBY_PORT} --reset`,
-      cwd: '../..',
+      command: `node -e "require('fs').rmSync(process.argv[1], { recursive: true, force: true })" "${LOBBY_STATE}" && npx wrangler dev --port ${LOBBY_PORT} --local-upstream localhost:${LOBBY_PORT} --inspector-port 9231 --persist-to "${LOBBY_STATE}"`,
+      cwd: LOBBY_DIR,
       url: `${LOBBY_ORIGIN}/api/session`,
+      timeout: 120_000,
       reuseExistingServer: false,
     },
     {

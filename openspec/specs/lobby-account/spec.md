@@ -24,6 +24,10 @@
 - **WHEN** 沒有大廳工作階段
 - **THEN** 只顯示「登入遊戲王大廳」，按下後轉到大廳登入頁，不呼叫遊戲服務端
 
+#### Scenario: 登入後的導回（E2E 步驟 2）
+- **WHEN** 從本機 http 遊戲頁轉到大廳登入
+- **THEN** 大廳不導回該網址，停在大廳首頁；回到遊戲頁後為已登入
+
 #### Scenario: 登入後名稱唯讀（LOBBY-2、E2E 步驟 1–2）
 - **WHEN** 在大廳註冊「阿明」後回到遊戲
 - **THEN** 名稱欄顯示「阿明」且唯讀，戰績為 0
@@ -59,11 +63,15 @@
 - **THEN** 回 409，阿明的比賽不變；畫面顯示原因並重新讀取
 
 ### Requirement: 錯票
-服務端 SHALL 驗證 ES256 票證的簽章、簽發者、對象 `cycling-tactics`、期限與帳號，不符時回 401 與原因。
+服務端 SHALL 驗證 ES256 票證的簽章、簽發者、對象 `cycling-tactics`、期限、帳號與編號 `jti`，不符時回 401 與原因；每個 `jti` SHALL 只接受一次。
 
 #### Scenario: 錯票（API：缺票錯票、E2E 步驟 7）
 - **WHEN** 缺票、格式錯誤、簽章被改、給別款遊戲、未知公鑰
 - **THEN** 分別回「缺少大廳票證」「票證格式錯誤」「票證簽章無效」「票證不是給這款遊戲的」「找不到對應的大廳公鑰」
+
+#### Scenario: 重放票證（API：票證一次性、E2E 步驟 7）
+- **WHEN** 同一張票證（同一個 `jti`）送第二次，或票證沒有 `jti`
+- **THEN** 回 401「票證已經用過，請重新取得」或「票證缺少編號」；第一次的請求即使被拒也算用過
 
 #### Scenario: 畫面收到錯票（LOBBY-5、E2E 步驟 7）
 - **WHEN** 遊戲頁送出的票證被竄改
@@ -80,14 +88,18 @@
 - **WHEN** 以同一帳號再登入
 - **THEN** 戰績與上一場結果仍在
 
+#### Scenario: 手機寬度（E2E 步驟 11）
+- **WHEN** 在 390×844 的手機視窗登入並開新的一場
+- **THEN** 戰績與桌機相同，可行動，頁面沒有橫向捲動
+
 ## Evidence and limits
 
 | 條件 | 證據 | 狀態 |
 |---|---|---|
 | LOBBY-1～6 | `client/src/__tests__/lobbyMode.test.js` | 通過 |
 | API 與票證 | `server/test/api.test.js`、`server/test/lobbyTicket.test.js` | 通過 |
-| E2E 步驟 1–10 | `client/e2e/roundtrip.ui.mjs`，截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/` | 通過（Chromium） |
+| E2E 步驟 1–11 | `client/e2e/roundtrip.ui.mjs`，截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/` | 通過（Chromium） |
 
-- E2E 用 `tests/lobby/fakeLobby.mjs` 測試大廳，登入頁與 SDK 取自 game-lobby 的 `public/`；沒有對正式大廳或正式資料測試。
-- 賽道每場隨機，勝負每次不同。2026-12-07 這次由玩家在第 18 回合獲勝，勝場與最快獲勝回合在瀏覽器驗過（截圖 09、13）；電腦獲勝時的戰績在同日先前一次 E2E 驗過。平手沒有測試。
+- E2E 的大廳是 game-lobby `ad2d1fa`（與正式站同版）以 `wrangler dev` 跑在本機、本機儲存；沒有對正式大廳或正式資料測試。正式大廳目前對 cycling-tactics 取票一律回 403，因為 `games.json` 沒有登記它的 `origins`。
+- 賽道每場隨機，勝負每次不同。2026-12-07 用本機大廳跑兩次：一次電腦第 9 回合獲勝；一次玩家第 10 回合獲勝，勝場與最快獲勝回合在瀏覽器驗過（截圖 09、13 與 `roundtrip.json` 是這次）。平手沒有測試。
 - 服務端尚未部署，正式大廳也尚未信任遊戲網址，見 `docs/lobby-sso.md`。

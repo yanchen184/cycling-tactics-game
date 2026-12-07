@@ -22,6 +22,7 @@ export const claims = (overrides = {}) => ({
   sub: 'user-a',
   aud: 'cycling-tactics',
   name: '阿明',
+  jti: crypto.randomUUID(),
   iat: nowSeconds(),
   exp: nowSeconds() + 300,
   ...overrides,

@@ -1,16 +1,22 @@
 {
-  "run": "mxclbbxp",
+  "run": "mxd2oba4",
   "lobby": "http://localhost:8801",
+  "lobbyCommit": "ad2d1fa",
   "api": "http://localhost:8798",
   "checks": {
+    "returnTarget": {
+      "requested": "http://localhost:3177/#lobby",
+      "landed": "http://localhost:8801/",
+      "lobbyHome": true
+    },
     "login": {
       "lobbySession": "阿明",
       "playerName": "阿明"
     },
     "reloadKeepsRace": {
-      "raceId": "4d31a593-0157-411b-87c1-3162607cdc92",
+      "raceId": "91d75bbf-e681-4dc4-af0c-f8ee9f72255b",
       "round": 2,
-      "weather": "rain",
+      "weather": "sunny",
       "positions": [
         0,
         3
@@ -69,34 +75,33 @@
         }
       },
       "nameFromRequestIgnored": {
-        "id": "ee171a0e-c0e2-462f-be55-c3730695ec8e",
+        "id": "4de0b28c-cdc5-42a1-a784-46f4fbab365c",
         "name": "小美"
       },
-      "otherAccountRaceId": "0bd67035-dfd7-496b-86ac-03314a5d38e5",
+      "otherAccountRaceId": "cd0ed9a1-1bad-4293-9b58-9fa71cda0bcd",
       "ownerRaceUnchanged": true
     },
     "fullRace": {
-      "raceId": "4d31a593-0157-411b-87c1-3162607cdc92",
+      "raceId": "91d75bbf-e681-4dc4-af0c-f8ee9f72255b",
       "tally": {
-        "steps": 17,
+        "steps": 9,
         "byAction": {
-          "move-3": 4,
-          "move-1": 3,
-          "rest": 7,
-          "move-2": 3
+          "move-3": 7,
+          "move-1": 1,
+          "rest": 1
         }
       },
-      "rounds": 18,
+      "rounds": 10,
       "winner": "你贏了！",
       "positions": [
         20,
-        12
+        19
       ],
       "stats": {
         "races": 1,
         "finished": 1,
         "wins": 1,
-        "bestTurns": 18
+        "bestTurns": 10
       },
       "actionAfterFinish": {
         "status": 400,
@@ -143,6 +148,16 @@
         }
       }
     },
+    "replay": {
+      "jti": "598af3e4-6888-4d2a-86de-72ceef63d853",
+      "firstUse": 200,
+      "replay": {
+        "status": 401,
+        "body": {
+          "error": "票證已經用過，請重新取得"
+        }
+      }
+    },
     "uiBadTicket": {
       "shown": "票證簽章無效",
       "retrySignedIn": true
@@ -158,10 +173,24 @@
         "races": 1,
         "finished": 1,
         "wins": 1,
-        "bestTurns": 18
+        "bestTurns": 10
       },
-      "raceId": "4d31a593-0157-411b-87c1-3162607cdc92"
+      "raceId": "91d75bbf-e681-4dc4-af0c-f8ee9f72255b"
     },
-    "localModeAfter": true
+    "localModeAfter": true,
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stats": {
+        "races": 2,
+        "finished": 1,
+        "wins": 1,
+        "bestTurns": 10
+      },
+      "round": 2,
+      "horizontalOverflowPx": 0
+    }
   }
 }

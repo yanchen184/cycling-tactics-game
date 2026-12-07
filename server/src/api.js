@@ -7,6 +7,8 @@ import { EMPTY_STATS, RaceError, applyRaceAction, newRace, parseRaceSetup } from
 
 const MAX_BODY_BYTES = 1024;
 const RECORD_KEY = 'record';
+const USED_TICKETS_KEY = 'tickets';
+const CLOCK_SKEW_SECONDS = 30;
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;
 
 const json = (status, body, headers = {}) =>
@@ -37,11 +39,25 @@ function requireCurrent(record, raceId) {
 }
 
 /**
- * account 是驗證過的 { id, name }。storage 提供 get(key) 與 put(key, value)。
- * 同一帳號的請求必須依序執行（Durable Object 與本機伺服器各自保證）。
+ * 票證只能用一次：記下 jti 直到票證過期，請求內容是否合法都算用過。
+ * used 是 { [jti]: exp }，寫入時順便清掉已過期的紀錄。
+ */
+async function consumeTicket(account, storage, nowMs) {
+  if (typeof account.jti !== 'string' || account.jti === '') throw new RaceError(401, '票證缺少編號');
+  const nowSeconds = Math.floor(nowMs / 1000);
+  const used = (await storage.get(USED_TICKETS_KEY)) ?? {};
+  if (Object.hasOwn(used, account.jti)) throw new RaceError(401, '票證已經用過，請重新取得');
+  const live = Object.fromEntries(Object.entries(used).filter(([, exp]) => exp + CLOCK_SKEW_SECONDS >= nowSeconds));
+  await storage.put(USED_TICKETS_KEY, { ...live, [account.jti]: account.exp });
+}
+
+/**
+ * account 是驗證過的 { id, name, jti, exp }。storage 提供 get(key) 與 put(key, value)。
+ * 同一帳號的請求必須依序執行（Durable Object 與本機伺服器各自保證），jti 檢查與記錄才不會被並行請求繞過。
  */
 export async function handleAccountRequest(account, request, storage, { now = () => Date.now(), newId = () => crypto.randomUUID(), seed = randomSeed } = {}) {
   try {
+    await consumeTicket(account, storage, now());
     const stored = await storage.get(RECORD_KEY);
     const record = { stats: { ...EMPTY_STATS }, race: null, ...stored, account: { id: account.id, name: account.name } };
     const { pathname } = new URL(request.url);

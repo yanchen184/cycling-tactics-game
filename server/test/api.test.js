@@ -30,10 +30,12 @@ function setup() {
   return { app, stores };
 }
 
+/** ticket 可以是票證字串，或每次呼叫都簽一張新票證的函式（票證只能用一次）。 */
 async function call(app, path, { ticket, method = 'GET', body, origin = GAME_ORIGIN } = {}) {
   const init = { method, headers: {} };
+  const value = typeof ticket === 'function' ? await ticket() : ticket;
   if (origin) init.headers.origin = origin;
-  if (ticket) init.headers.authorization = `Bearer ${ticket}`;
+  if (value) init.headers.authorization = `Bearer ${value}`;
   if (body !== undefined) init.body = typeof body === 'string' ? body : JSON.stringify(body);
   const response = await app(new Request(`http://api.test${path}`, init));
   return { status: response.status, headers: response.headers, body: response.status === 204 ? null : await response.json() };
@@ -42,6 +44,7 @@ async function call(app, path, { ticket, method = 'GET', body, origin = GAME_ORI
 const post = (app, path, ticket, body) => call(app, path, { ticket, method: 'POST', body });
 const act = (app, ticket, raceId, action) => post(app, '/api/races/current/actions', ticket, { raceId, action });
 const ticketFor = (sub, name, extra = {}) => signer.sign(claims({ sub, name, ...extra }));
+const issuerFor = (sub, name) => () => ticketFor(sub, name);
 
 describe('API 身分', () => {
   it('缺票、錯票、給別款遊戲的票都回 401 與原因', async () => {
@@ -56,7 +59,7 @@ describe('API 身分', () => {
 
   it('名稱只取票證，請求帶的名稱與帳號不採用', async () => {
     const { app, stores } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = issuerFor('user-a', '阿明');
     const me = await call(app, '/api/me', { ticket });
     assert.equal(me.status, 200);
     assert.deepEqual(me.body, { player: { id: 'user-a', name: '阿明' }, stats: EMPTY, race: null });
@@ -70,8 +73,8 @@ describe('API 身分', () => {
 
   it('B 拿 A 的比賽 id 行動被拒，A 的比賽不變', async () => {
     const { app } = setup();
-    const a = await ticketFor('user-a', '阿明');
-    const b = await ticketFor('user-b', '小美');
+    const a = issuerFor('user-a', '阿明');
+    const b = issuerFor('user-b', '小美');
     const aRace = (await post(app, '/api/races', a, SETUP)).body.race;
 
     const asB = await act(app, b, aRace.id, { type: 'rest' });
@@ -81,10 +84,45 @@ describe('API 身分', () => {
   });
 });
 
+describe('票證一次性', () => {
+  it('同一張票證第二次使用回 401，帳號資料不變', async () => {
+    const { app } = setup();
+    const ticket = await ticketFor('user-a', '阿明');
+    assert.equal((await post(app, '/api/races', ticket, SETUP)).status, 200);
+    const replay = await post(app, '/api/races', ticket, SETUP);
+    assert.deepEqual([replay.status, replay.body.error], [401, '票證已經用過，請重新取得']);
+    assert.equal((await call(app, '/api/me', { ticket: issuerFor('user-a', '阿明') })).body.stats.races, 1);
+  });
+
+  it('請求被拒（400）也會用掉票證', async () => {
+    const { app } = setup();
+    const ticket = await ticketFor('user-a', '阿明');
+    assert.equal((await post(app, '/api/races', ticket, { ...SETUP, trackType: 'moon' })).status, 400);
+    assert.equal((await post(app, '/api/races', ticket, SETUP)).status, 401);
+  });
+
+  it('過期的使用紀錄會被清掉，只保留未過期的票證編號', async () => {
+    const storage = memoryStorage();
+    const account = (jti, exp) => ({ id: 'user-a', name: '阿明', jti, exp });
+    const me = () => new Request('http://api.test/api/me');
+    let now = 1_000_000;
+    const options = { now: () => now };
+    assert.equal((await handleAccountRequest(account('old', 1_000 + 300), me(), storage, options)).status, 200);
+    now = (1_000 + 300 + 60) * 1000;
+    assert.equal((await handleAccountRequest(account('new', 1_400 + 300), me(), storage, options)).status, 200);
+    assert.deepEqual(Object.keys(storage.data.get('tickets')), ['new']);
+  });
+
+  it('帳號缺少票證編號時拒絕', async () => {
+    const response = await handleAccountRequest({ id: 'user-a', name: '阿明' }, new Request('http://api.test/api/me'), memoryStorage());
+    assert.deepEqual([response.status, (await response.json()).error], [401, '票證缺少編號']);
+  });
+});
+
 describe('API 比賽', () => {
   it('開賽時服務端完成選角：玩家拿到自己選的三人，電腦依序補上', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = issuerFor('user-a', '阿明');
     const { race } = (await post(app, '/api/races', ticket, SETUP)).body;
     assert.deepEqual(race.teams[HUMAN].riders.map((r) => r.id), [1, 2, 3]);
     assert.deepEqual(race.teams[AI].riders.map((r) => r.id), [4, 6, 7]);
@@ -94,7 +132,7 @@ describe('API 比賽', () => {
 
   it('一路行動到終點，電腦每回合都有動作，戰績更新', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = issuerFor('user-a', '阿明');
     let body = (await post(app, '/api/races', ticket, SETUP)).body;
     for (let i = 0; i < 300 && body.race.status === 'playing'; i += 1) {
       assert.equal(body.race.turn, HUMAN);
@@ -112,7 +150,7 @@ describe('API 比賽', () => {
 
   it('不合規則的行動與選角回 400，比賽不變', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = issuerFor('user-a', '阿明');
     const started = (await post(app, '/api/races', ticket, SETUP)).body;
     const bad = await act(app, ticket, started.race.id, { type: 'teleport' });
     assert.deepEqual([bad.status, bad.body.error], [400, '不認得這個行動']);
@@ -131,7 +169,7 @@ describe('API 比賽', () => {
 
   it('換位不結束回合；第二次換位被拒', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = issuerFor('user-a', '阿明');
     const { race } = (await post(app, '/api/races', ticket, SETUP)).body;
     const swapped = (await act(app, ticket, race.id, { type: 'swap', a: 1, b: 3 })).body.race;
     assert.deepEqual(swapped.teams[HUMAN].riders.map((r) => r.id), [3, 2, 1]);
@@ -142,7 +180,7 @@ describe('API 比賽', () => {
 
   it('開新比賽後舊比賽 id 失效，戰績保留', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = issuerFor('user-a', '阿明');
     const first = (await post(app, '/api/races', ticket, SETUP)).body.race;
     const second = await post(app, '/api/races', ticket, SETUP);
     assert.equal(second.body.stats.races, 2);
@@ -151,7 +189,7 @@ describe('API 比賽', () => {
 
   it('錯誤輸入：JSON、過大內容、未知路徑、缺 raceId', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = issuerFor('user-a', '阿明');
     const broken = await post(app, '/api/races', ticket, '{bad');
     assert.deepEqual([broken.status, broken.body.error], [400, '請求內容不是有效的 JSON']);
     assert.equal((await post(app, '/api/races', ticket, { ...SETUP, pad: 'x'.repeat(2000) })).status, 413);
@@ -189,11 +227,11 @@ describe('Worker 轉送', () => {
       headers: { 'x-lobby-account': encodeAccount({ id: 'user-b', name: '冒名' }), authorization: 'Bearer secret', cookie: 'a=b' },
       body: JSON.stringify(SETUP),
     });
-    await forwardToPlayer(env, { id: 'user-a', name: '阿明' }, request);
+    await forwardToPlayer(env, { id: 'user-a', name: '阿明', jti: 'jti-1', exp: 2_000 }, request);
 
     assert.equal(idFromName.mock.calls[0].arguments[0], 'user-a');
     const forwarded = fetch.mock.calls[0].arguments[0];
-    assert.deepEqual(decodeAccount(forwarded.headers.get('x-lobby-account')), { id: 'user-a', name: '阿明' });
+    assert.deepEqual(decodeAccount(forwarded.headers.get('x-lobby-account')), { id: 'user-a', name: '阿明', jti: 'jti-1', exp: 2_000 });
     assert.equal(forwarded.headers.get('authorization'), null);
     assert.equal(forwarded.headers.get('cookie'), null);
   });
@@ -201,7 +239,8 @@ describe('Worker 轉送', () => {
   it('Durable Object 以轉送的帳號（含中文暱稱）存取自己的資料', async () => {
     const storage = memoryStorage();
     const store = new PlayerStore({ storage });
-    const request = new Request('http://api.test/api/me', { headers: { 'x-lobby-account': encodeAccount({ id: 'user-a', name: '阿明' }) } });
+    const account = { id: 'user-a', name: '阿明', jti: 'jti-1', exp: Math.floor(Date.now() / 1000) + 300 };
+    const request = new Request('http://api.test/api/me', { headers: { 'x-lobby-account': encodeAccount(account) } });
     const body = await (await store.fetch(request)).json();
     assert.deepEqual(body.player, { id: 'user-a', name: '阿明' });
     assert.deepEqual(body.stats, EMPTY);
