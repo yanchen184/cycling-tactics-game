@@ -109,7 +109,7 @@ cycling-tactics-game/
 
 ## 自動部署
 
-本項目使用 GitHub Actions 自動部署到 GitHub Pages。每當推送到 `main` 分支時，會自動觸發構建和部署流程。
+push 到 `main` 時，`.github/workflows/deploy.yml` 執行測試、建置前端，並部署到 Cloudflare Worker（<https://cycling.yanchen.app/>），見下方「在線演示」。
 
 ## 未來計劃
 

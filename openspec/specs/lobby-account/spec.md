@@ -103,6 +103,6 @@
 | API 與票證 | `server/test/api.test.js`、`server/test/lobbyTicket.test.js` | 通過 |
 | E2E 步驟 1–11 | `client/e2e/roundtrip.ui.mjs`，截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/` | 通過（Chromium） |
 
-- E2E 的大廳是 game-lobby `ad2d1fa`（與正式站同版）以 `wrangler dev` 跑在本機、本機儲存；沒有對正式大廳或正式資料測試。正式大廳目前對 cycling-tactics 取票一律回 403，因為 `games.json` 沒有登記它的 `origins`。
+- E2E 的大廳是 game-lobby `ad2d1fa`（與正式站同版）以 `wrangler dev` 跑在本機、本機儲存；正式環境另跑 `client/e2e/production.acceptance.mjs`（只跑正常流程，見 delivery 規格）。
 - 賽道每場隨機，勝負每次不同。2026-12-07 用本機大廳跑兩次：一次電腦第 9 回合獲勝；一次玩家第 10 回合獲勝，勝場與最快獲勝回合在瀏覽器驗過。目前的截圖與 `roundtrip.json` 是第三次（改成預設大廳模式後），對手獲勝。平手沒有測試。
-- 服務端尚未部署，正式大廳也尚未信任遊戲網址，見 `docs/lobby-sso.md`。
+- 正式環境：<https://cycling.yanchen.app/>，正式大廳已信任該網址，見 `docs/lobby-sso.md`。

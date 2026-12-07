@@ -17,6 +17,7 @@
 | 本機服務端 | `server/dev/localServer.mjs` |
 | E2E 位置與大廳啟動 | `tests/lobby/lobbyTarget.mjs`、`client/e2e/playwright.config.mjs` |
 | E2E | `client/e2e/roundtrip.ui.mjs` |
+| 正式環境驗收 | `client/e2e/production.acceptance.mjs`，截圖與 JSON 在 `docs/screenshots/prod/` |
 | 規格 | `openspec/specs/lobby-account/spec.md` |
 
 ## 設定對照
@@ -85,23 +86,43 @@
 | 11 | 手機寬度 390×844：登入、看戰績、開新的一場並行動，沒有橫向捲動 | 16–20 | ✅ |
 | — | 建置放在 `/cycling-tactics-game/` 可開啟 | 15 | ✅ |
 
-## 部署缺口
+## 正式環境
 
-本分支沒有部署，也沒有改正式大廳或正式資料。上線前要處理：
-
-| 缺口 | 誰處理 |
+| 項目 | 值 |
 |---|---|
-| Worker `cycling-tactics-api` 尚未部署，前端建置也還沒有 API 網址 | 遊戲 |
-| `ALLOWED_ORIGINS` 目前填 `https://yanchen184.github.io`，要改成實際遊戲網址 | 遊戲 |
-| 大廳 `ad2d1fa` 只發票證給 `games.json` 該遊戲 `origins` 內的網址，登入後也只導回這些 https 網址；cycling-tactics 目前沒有 `origins`。2026-12-07 對正式站實測：`cycling.yanchen.app`、`yanchen184.github.io`、`localhost:3177` 取票都回 403「不允許的來源。」。遊戲網址定案後要加進 `origins` 並重新部署大廳 | 大廳 |
-| 大廳 `src/games.json` 的 cycling-tactics 仍是「準備中」，人數寫 2–4 人、簡介寫各選一種車手，與實際 1 對 1、三人車隊不符 | 大廳 |
-| `.github/workflows/deploy.yml` 在 push 到 main 時部署 Pages，合併即上線；它用 Node 16，沒有測過 | 遊戲 |
-| 線上網址目前是 404 | 遊戲 |
+| 遊戲網址 | <https://cycling.yanchen.app/>（Worker `cycling-tactics`，前端靜態檔與 `/api/*` 同一支） |
+| 部署 | push 到 main 時 `.github/workflows/deploy.yml` 測試、建置、`wrangler deploy`，再確認 `/version.txt` 等於 commit 且 `/api/me` 無票證回 401 |
+| 大廳 | `https://game.yanchen.app`，`games.json` 的 cycling-tactics 為 live、`origins` 含 `https://cycling.yanchen.app`（game-lobby PR #8、#12） |
+
+### 正式環境驗收（bash，`client/`）
+
+```bash
+PROD_EMAIL=<email> PROD_PASSWORD=<password> PROD_NAME=<name> PROD_SHOT_DIR=<dir>   node e2e/production.acceptance.mjs --entry=direct --viewport=desktop --account=register
+```
+
+| 參數 | 值 |
+|---|---|
+| `--entry` | `direct`：遊戲頁按登入 → 大廳登入頁 → 導回遊戲；`card`：大廳登入 → 卡片「開始遊戲」開新分頁 |
+| `--viewport` | `desktop` 1440×900、`mobile` 390×844 |
+| `--account` | `register` 註冊新帳號、`login` 用既有帳號 |
+
+每次跑：確認大廳模式與唯讀名稱 → 經典賽道選角開賽 → 從畫面行動到比賽結束 → 結果與戰績 → 重新整理戰績仍在 → 登出後大廳 `/api/session` 無使用者。
+
+### 驗證結果（2026-12-08，Chromium，正式大廳與正式遊戲）
+
+同一個測試帳號「風馳驗收」依序跑四次，截圖與 JSON 在 `docs/screenshots/prod/`。
+
+| 入口 | 尺寸 | 結果 | 戰績（之後） |
+|---|---|---|---|
+| direct（註冊） | 1440 | ✅ 導回 `https://cycling.yanchen.app/`；22 回合，你贏了 | 出賽 1 完賽 1 勝場 1 最快 22 |
+| direct（登入） | 390 | ✅ 先顯示上一場結果（存在服務端）；再玩一次，9 回合，你贏了 | 出賽 2 勝場 2 最快 9 |
+| card | 1440 | ✅ 卡片「可遊玩」，連結 `https://cycling.yanchen.app/`；8 回合，對手獲勝 | 出賽 3 勝場 2 |
+| card | 390 | ✅ 14 回合，你贏了 | 出賽 4 勝場 3 最快 9 |
+
+正式大廳沒有刪除帳號的 API，測試帳號「風馳驗收」（`cycling-e2e-1796659147@example.com`）與它的戰績留在正式環境。
 
 ## 未驗
 
-- 正式大廳與真實帳號：正式大廳拒絕發 cycling-tactics 的票證（見部署缺口），所以用同版本的本機大廳。
 - 平手的戰績：沒有測試。賽道每場隨機，E2E 的勝負每次不同；2026-12-07 用本機大廳跑兩次：一次電腦第 9 回合獲勝，一次玩家第 10 回合獲勝。目前的截圖與 `roundtrip.json` 是第三次（改成預設大廳模式後），對手獲勝。
 - Firefox、Safari、實體手機。
-- Node 16 的部署流程。
-- 已部署 Worker 的實際行為：只做 `wrangler deploy --dry-run`。
+- 錯票、重放、跨帳號存取只在本機大廳 E2E 與服務端測試驗過，正式環境只跑了正常流程。

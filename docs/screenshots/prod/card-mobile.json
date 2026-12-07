@@ -1,0 +1,88 @@
+{
+  "entry": "card",
+  "viewport": "mobile",
+  "account": "login",
+  "steps": {
+    "02-lobby-login": {
+      "screenshot": "card-mobile-02-lobby-login.png"
+    },
+    "01-lobby-card": {
+      "screenshot": "card-mobile-01-lobby-card.png"
+    },
+    "card": {
+      "href": "https://cycling.yanchen.app/",
+      "text": "可遊玩\n風馳電掣\n開始遊戲\n\n1 人（對電腦）\n\n組三人車隊、靠破風與輪換搶先衝線的回合制自行車戰術遊戲。"
+    },
+    "returnedTo": {
+      "url": "https://cycling.yanchen.app/"
+    },
+    "identity": {
+      "playerName": "風馳驗收",
+      "statsBefore": {
+        "races": 3,
+        "finished": 3,
+        "wins": 2,
+        "bestTurns": 9
+      }
+    },
+    "previousRaceShown": "對手獲勝 共 8 回合・您的車隊 第 10 格・對手車隊 第 20 格 再玩一次",
+    "03-signed-in-previous-result": {
+      "screenshot": "card-mobile-03-signed-in-previous-result.png"
+    },
+    "03-signed-in": {
+      "screenshot": "card-mobile-03-signed-in.png"
+    },
+    "04-draft-done": {
+      "screenshot": "card-mobile-04-draft-done.png"
+    },
+    "05-race-started": {
+      "screenshot": "card-mobile-05-race-started.png"
+    },
+    "06-race-in-progress": {
+      "screenshot": "card-mobile-06-race-in-progress.png"
+    },
+    "07-race-result": {
+      "screenshot": "card-mobile-07-race-result.png"
+    },
+    "race": {
+      "raceId": "0c7fa145-fe07-45eb-9866-83906b72f807",
+      "picks": [
+        1,
+        2,
+        3
+      ],
+      "rounds": 14,
+      "outcome": "你贏了！",
+      "tally": {
+        "steps": 14,
+        "byAction": {
+          "move-3": 4,
+          "move-2": 4,
+          "rest": 5,
+          "move-1": 1
+        }
+      },
+      "positions": [
+        20,
+        12
+      ],
+      "statsAfter": {
+        "races": 4,
+        "finished": 4,
+        "wins": 3,
+        "bestTurns": 9
+      }
+    },
+    "reloadKeepsStats": true,
+    "08-logged-out": {
+      "screenshot": "card-mobile-08-logged-out.png"
+    },
+    "logout": {
+      "session": {
+        "user": null
+      }
+    }
+  },
+  "consoleErrors": [],
+  "result": "pass"
+}
