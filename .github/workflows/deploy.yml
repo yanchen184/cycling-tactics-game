@@ -55,11 +55,14 @@ jobs:
 
       - name: 驗證部署的 commit 與 API
         run: |
-          for i in $(seq 1 12); do
-            [ "$(curl -fsS "$SITE_URL/version.txt?t=$i" | tr -d '[:space:]')" = "${{ github.sha }}" ] && break
-            [ "$i" = 12 ] && { echo "version.txt 不是這次的 commit"; exit 1; }
+          for i in $(seq 1 24); do
+            version=$(curl -sS "$SITE_URL/version.txt?t=$i" | tr -d '[:space:]')
+            code=$(curl -sS -o body.json -w '%{http_code}' "$SITE_URL/api/me?t=$i")
+            if [ "$version" = "${{ github.sha }}" ] && [ "$code" = 401 ] && grep -q '缺少大廳票證' body.json; then
+              echo "version.txt=$version，/api/me 無票回 401：$(cat body.json)"
+              exit 0
+            fi
             sleep 5
           done
-          code=$(curl -s -o body.json -w '%{http_code}' "$SITE_URL/api/me")
-          cat body.json
-          [ "$code" = 401 ] && grep -q '缺少大廳票證' body.json
+          echo "version.txt=$version，/api/me $code：$(cat body.json)"
+          exit 1
