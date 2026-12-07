@@ -131,7 +131,7 @@ cycling-tactics-game/
 
 push 到 main 時，`.github/workflows/deploy.yml` 建置前端並以 `wrangler deploy` 部署 `server/` 的 Worker（前端靜態檔與 `/api/*` 同一支），網址：
 
-<https://cycling.yanchen.app/>（從遊戲王大廳 <https://game.yanchen.app> 點卡片進入大廳帳號模式 `#lobby`）
+<https://cycling.yanchen.app/>（遊戲王大廳 <https://game.yanchen.app> 的卡片開這個網址，預設大廳帳號模式；`#local` 是本機遊玩）
 
 需要 repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。
 

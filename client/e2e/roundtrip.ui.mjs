@@ -151,22 +151,22 @@ test('LOBBY-UI 風馳電掣大廳帳號：登入、身分、完整一場、錯�
   const contextA = await browser.newContext();
   const page = await contextA.newPage();
 
-  // 1. 預設本機模式（原玩法）→ 切到大廳帳號 → 未登入
-  await page.goto('');
+  // 1. #local 是本機模式（原玩法）；網站根目錄預設大廳帳號模式 → 未登入
+  await page.goto('#local');
   await expect(page.getByTestId('mode-local')).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: '開始新遊戲' })).toBeVisible();
-  await shot(page, '01-local-mode-default');
-  await page.getByTestId('mode-lobby').click();
+  await shot(page, '01-local-mode');
+  await page.goto(GAME_BASE);
+  await expect(page.getByTestId('mode-lobby')).toHaveAttribute('aria-current', 'page');
   await expect(account(page)).toHaveAttribute('data-status', 'signed-out');
   await expect(page.getByRole('button', { name: '開始新遊戲' })).toHaveCount(0);
   await expect(page.getByTestId('draft-status')).toHaveCount(0);
-  await expect(page).toHaveURL(/#lobby$/);
   await shot(page, '02-lobby-signed-out');
 
   // 2. 大廳註冊 → 回到大廳帳號模式 → 經典賽道選角 → 開賽
   await page.getByTestId('lobby-login-button').click();
   await registerOnLobby(page, ming, '03-lobby-register');
-  checks.returnTarget = { requested: `${GAME_BASE}#lobby`, landed: page.url(), lobbyHome: page.url() === `${LOBBY_ORIGIN}/` };
+  checks.returnTarget = { requested: GAME_BASE, landed: page.url(), lobbyHome: page.url() === `${LOBBY_ORIGIN}/` };
   expect(page.url()).toBe(`${LOBBY_ORIGIN}/`);
   await openLobbyMode(page);
   await expect(account(page)).toHaveAttribute('data-status', 'signed-in');

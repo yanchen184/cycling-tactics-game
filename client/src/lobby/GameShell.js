@@ -5,7 +5,10 @@ import LobbyAccountBar from './LobbyAccountBar';
 import LobbyGame from './LobbyGame';
 import { CYCLING_TACTICS_API } from './lobbyClient';
 
-const currentMode = () => (CYCLING_TACTICS_API && window.location.hash === '#lobby' ? 'lobby' : 'local');
+/** 有設定服務端時預設大廳帳號模式（大廳卡片直接開網站根目錄），`#local` 是本機模式。 */
+export const modeFor = (hash, apiConfigured) => (apiConfigured && hash !== '#local' ? 'lobby' : 'local');
+
+const currentMode = () => modeFor(window.location.hash, Boolean(CYCLING_TACTICS_API));
 
 function ModeTabs({ mode }) {
   return (
