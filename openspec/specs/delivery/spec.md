@@ -2,16 +2,20 @@
 
 ## Purpose
 
-能否安裝、建置、檢查與部署。程式基準為本分支（基線 `9d6948b`）。基線的安裝與子路徑缺口已修正；線上網址與服務端部署仍是缺口。
+能否安裝、建置、檢查與部署。程式基準為 main。前端與服務端由同一支 Cloudflare Worker `cycling-tactics` 提供，網址 `https://cycling.yanchen.app/`。
 
 ## Requirements
 
 ### Requirement: 部署條件
-`deploy.yml` SHALL 在 push 到 main 或手動執行時，建置並發佈到 GitHub Pages。本分支沒有修改它。
+`.github/workflows/deploy.yml` SHALL 在 push 到 main 或手動執行時，用 Node 22 執行前端與服務端測試、以 `REACT_APP_CYCLING_TACTICS_API=https://cycling.yanchen.app` 建置、寫入 `version.txt`，再以 `wrangler deploy` 部署 `server/`（`server/wrangler.toml`：靜態檔 `../client/build`、`run_worker_first = ["/api/*"]`、自訂網域 `cycling.yanchen.app`）。
 
 #### Scenario: 推送功能分支（設定檔檢查）
 - **WHEN** 只推送 main 以外的分支
 - **THEN** 不觸發部署
+
+#### Scenario: 部署後確認（CI 檢查）
+- **WHEN** `wrangler deploy` 完成
+- **THEN** 每 5 秒重試、最多 24 次，直到 `/version.txt` 等於該 commit 且 `/api/me` 無票證回 401，否則失敗
 
 ### Requirement: 全新安裝可以建置
 `client/package-lock.json` SHALL 與 `package.json` 同步，並把 TypeScript 鎖在 4.9.5。
@@ -38,30 +42,27 @@
 - **WHEN** 開 pull request
 - **THEN** 執行上述四步
 
-### Requirement: 缺口：線上網址無法使用
-目前 README 的線上網址 SHALL 回傳 404，本分支沒有部署。
+### Requirement: 正式網址可玩
+`https://cycling.yanchen.app/` SHALL 預設大廳帳號模式；從正式大廳 `https://game.yanchen.app` 登入或點卡片「開始遊戲」進入後，可用大廳帳號打完一場並登出。
 
-#### Scenario: 開啟線上網址（HTTP 檢查）
-- **WHEN** 2026-12-05 開啟 `https://yanchen184.github.io/cycling-tactics-game/`
-- **THEN** 回傳 404
+#### Scenario: 從遊戲頁登入（正式環境瀏覽器檢查）
+- **WHEN** 在遊戲頁按登入，到大廳登入頁註冊或登入
+- **THEN** 導回 `https://cycling.yanchen.app/`，名稱為大廳帳號且唯讀；打完一場後戰績更新，重新整理仍在；登出後大廳 session 無使用者（截圖 `docs/screenshots/prod/direct-*.png`）
 
-### Requirement: 缺口：大廳模式需要的服務尚未上線
-大廳模式 SHALL 需要已部署的 `cycling-tactics-api` Worker 與正式大廳的信任設定；目前兩者都沒有。
-
-#### Scenario: 部署前檢查（wrangler dry-run）
-- **WHEN** 在 `server/` 執行 `wrangler deploy --dry-run`
-- **THEN** 打包成功，綁定 `PLAYERS` Durable Object；沒有實際部署
+#### Scenario: 從大廳卡片進入（正式環境瀏覽器檢查）
+- **WHEN** 在大廳登入後，按 cycling-tactics 卡片的「開始遊戲」
+- **THEN** 新分頁開啟 `https://cycling.yanchen.app/` 並已登入，可打完一場並登出（截圖 `docs/screenshots/prod/card-*.png`）
 
 ## Evidence and limits
 
 | 條件 | 證據 | 狀態 |
 |---|---|---|
-| 部署條件 | `.github/workflows/deploy.yml` | 只讀設定，未觸發 |
-| npm ci、建置 | 2026-12-07，Node 24.11.1 | 通過 |
+| 部署條件 | `.github/workflows/deploy.yml`；main `d929be7` 的部署 run 成功 | 通過 |
+| npm ci、建置 | 2026-12-07，Node 24.11.1；CI 用 Node 22 | 通過 |
 | 子路徑 | 本機靜態伺服器與 Chromium | 通過 |
 | PR 檢查 | `.github/workflows/ci.yml` | 見 PR 的 checks |
-| 線上網址 | HTTP 狀態碼（2026-12-05） | 缺口仍在 |
-| 服務端部署 | `wrangler deploy --dry-run` | 只打包，未部署 |
+| 正式網址可玩 | `client/e2e/production.acceptance.mjs`，2026-12-08 四次（direct／card × 1440／390），JSON 在 `docs/screenshots/prod/` | 通過（Chromium） |
 
-- 部署流程使用 Node 16，未用該版本測試。
-- 部署缺口與上線步驟見 `docs/lobby-sso.md`。
+- 正式環境只跑正常流程；錯票與跨帳號存取見 lobby-account 規格。
+- 測試帳號「風馳驗收」留在正式大廳（大廳沒有刪除帳號的 API）。
+- Firefox、Safari、實體手機未測。

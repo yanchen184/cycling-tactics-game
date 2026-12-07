@@ -1,0 +1,83 @@
+{
+  "entry": "direct",
+  "viewport": "desktop",
+  "account": "register",
+  "steps": {
+    "01-game-signed-out": {
+      "screenshot": "direct-desktop-01-game-signed-out.png"
+    },
+    "loginPage": {
+      "url": "https://game.yanchen.app/login?return=https%3A%2F%2Fcycling.yanchen.app%2F"
+    },
+    "02-lobby-register": {
+      "screenshot": "direct-desktop-02-lobby-register.png"
+    },
+    "returnedTo": {
+      "url": "https://cycling.yanchen.app/"
+    },
+    "identity": {
+      "playerName": "風馳驗收",
+      "statsBefore": {
+        "races": 0,
+        "finished": 0,
+        "wins": 0,
+        "bestTurns": null
+      }
+    },
+    "03-signed-in": {
+      "screenshot": "direct-desktop-03-signed-in.png"
+    },
+    "04-draft-done": {
+      "screenshot": "direct-desktop-04-draft-done.png"
+    },
+    "05-race-started": {
+      "screenshot": "direct-desktop-05-race-started.png"
+    },
+    "06-race-in-progress": {
+      "screenshot": "direct-desktop-06-race-in-progress.png"
+    },
+    "07-race-result": {
+      "screenshot": "direct-desktop-07-race-result.png"
+    },
+    "race": {
+      "raceId": "30565e86-1969-4a0a-92c2-5ec6127d81d2",
+      "picks": [
+        1,
+        2,
+        3
+      ],
+      "rounds": 22,
+      "outcome": "你贏了！",
+      "tally": {
+        "steps": 22,
+        "byAction": {
+          "move-3": 3,
+          "rest": 10,
+          "move-1": 5,
+          "move-2": 4
+        }
+      },
+      "positions": [
+        20,
+        12
+      ],
+      "statsAfter": {
+        "races": 1,
+        "finished": 1,
+        "wins": 1,
+        "bestTurns": 22
+      }
+    },
+    "reloadKeepsStats": true,
+    "08-logged-out": {
+      "screenshot": "direct-desktop-08-logged-out.png"
+    },
+    "logout": {
+      "session": {
+        "user": null
+      }
+    }
+  },
+  "consoleErrors": [],
+  "result": "pass"
+}

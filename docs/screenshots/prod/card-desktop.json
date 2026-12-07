@@ -1,0 +1,88 @@
+{
+  "entry": "card",
+  "viewport": "desktop",
+  "account": "login",
+  "steps": {
+    "02-lobby-login": {
+      "screenshot": "card-desktop-02-lobby-login.png"
+    },
+    "01-lobby-card": {
+      "screenshot": "card-desktop-01-lobby-card.png"
+    },
+    "card": {
+      "href": "https://cycling.yanchen.app/",
+      "text": "可遊玩\n風馳電掣\n開始遊戲\n\n1 人（對電腦）\n\n組三人車隊、靠破風與輪換搶先衝線的回合制自行車戰術遊戲。"
+    },
+    "returnedTo": {
+      "url": "https://cycling.yanchen.app/"
+    },
+    "identity": {
+      "playerName": "風馳驗收",
+      "statsBefore": {
+        "races": 2,
+        "finished": 2,
+        "wins": 2,
+        "bestTurns": 9
+      }
+    },
+    "previousRaceShown": "你贏了！ 共 9 回合・您的車隊 第 20 格・對手車隊 第 17 格 再玩一次",
+    "03-signed-in-previous-result": {
+      "screenshot": "card-desktop-03-signed-in-previous-result.png"
+    },
+    "03-signed-in": {
+      "screenshot": "card-desktop-03-signed-in.png"
+    },
+    "04-draft-done": {
+      "screenshot": "card-desktop-04-draft-done.png"
+    },
+    "05-race-started": {
+      "screenshot": "card-desktop-05-race-started.png"
+    },
+    "06-race-in-progress": {
+      "screenshot": "card-desktop-06-race-in-progress.png"
+    },
+    "07-race-result": {
+      "screenshot": "card-desktop-07-race-result.png"
+    },
+    "race": {
+      "raceId": "415f395f-4910-4eb4-9ed0-fbee4bf45de7",
+      "picks": [
+        1,
+        2,
+        3
+      ],
+      "rounds": 8,
+      "outcome": "對手獲勝",
+      "tally": {
+        "steps": 8,
+        "byAction": {
+          "move-3": 2,
+          "rest": 3,
+          "move-1": 2,
+          "move-2": 1
+        }
+      },
+      "positions": [
+        10,
+        20
+      ],
+      "statsAfter": {
+        "races": 3,
+        "finished": 3,
+        "wins": 2,
+        "bestTurns": 9
+      }
+    },
+    "reloadKeepsStats": true,
+    "08-logged-out": {
+      "screenshot": "card-desktop-08-logged-out.png"
+    },
+    "logout": {
+      "session": {
+        "user": null
+      }
+    }
+  },
+  "consoleErrors": [],
+  "result": "pass"
+}
