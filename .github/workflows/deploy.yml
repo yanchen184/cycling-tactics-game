@@ -1,75 +1,65 @@
-name: Deploy to GitHub Pages
+name: Deploy to cycling.yanchen.app
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  group: cloudflare-cycling
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://cycling.yanchen.app
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-      
-      - name: Setup Node
-        uses: actions/setup-node@v3
-        with:
-          node-version: '16'
-          cache: 'npm'
-          cache-dependency-path: client/package-lock.json
-      
-      - name: Debug working directory
-        run: |
-          pwd
-          ls -la
-          echo "Repository name ${{ github.repository }}"
-      
-      - name: Install dependencies
-        working-directory: ./client
-        run: npm install
-      
-      - name: Build
-        working-directory: ./client
-        run: npm run build
-        env:
-          CI: false # 防止警告被視為錯誤
-      
-      - name: Debug build output
-        run: |
-          ls -la ./client/build || echo "Build directory does not exist"
-      
-      - name: Setup Pages
-        uses: actions/configure-pages@v3
-      
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v1
-        with:
-          path: './client/build'
-      
-      - name: Deploy to GitHub Pages
-        uses: JamesIves/github-pages-deploy-action@v4
-        with:
-          folder: ./client/build
-          branch: gh-pages
-          clean: true
-
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v1
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - run: npm ci
+        working-directory: client
+
+      - run: npx react-scripts test --watchAll=false
+        working-directory: client
+        env:
+          CI: true
+
+      - run: npm run test:server
+
+      - run: npm run build
+        working-directory: client
+        env:
+          CI: true
+          REACT_APP_CYCLING_TACTICS_API: ${{ env.SITE_URL }}
+
+      - run: echo "${{ github.sha }}" > client/build/version.txt
+
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: server
+          wranglerVersion: 4.171.1
+          command: deploy
+
+      - name: 驗證部署的 commit 與 API
+        run: |
+          for i in $(seq 1 12); do
+            [ "$(curl -fsS "$SITE_URL/version.txt?t=$i" | tr -d '[:space:]')" = "${{ github.sha }}" ] && break
+            [ "$i" = 12 ] && { echo "version.txt 不是這次的 commit"; exit 1; }
+            sleep 5
+          done
+          code=$(curl -s -o body.json -w '%{http_code}' "$SITE_URL/api/me")
+          cat body.json
+          [ "$code" = 401 ] && grep -q '缺少大廳票證' body.json
