@@ -1,0 +1,167 @@
+{
+  "run": "mxclbbxp",
+  "lobby": "http://localhost:8801",
+  "api": "http://localhost:8798",
+  "checks": {
+    "login": {
+      "lobbySession": "阿明",
+      "playerName": "阿明"
+    },
+    "reloadKeepsRace": {
+      "raceId": "4d31a593-0157-411b-87c1-3162607cdc92",
+      "round": 2,
+      "weather": "rain",
+      "positions": [
+        0,
+        3
+      ],
+      "same": true
+    },
+    "cheats": {
+      "unknownAction": {
+        "status": 400,
+        "body": {
+          "error": "不認得這個行動"
+        }
+      },
+      "tooFar": {
+        "status": 400,
+        "body": {
+          "error": "踩踏只能前進 1 到 3 格"
+        }
+      },
+      "otherTeamAbility": {
+        "status": 400,
+        "body": {
+          "error": "這名車手不在你的車隊"
+        }
+      },
+      "staleRaceId": {
+        "status": 409,
+        "body": {
+          "error": "這場比賽已不存在或已被取代"
+        }
+      },
+      "unknownTrack": {
+        "status": 400,
+        "body": {
+          "error": "賽道類型不存在"
+        }
+      },
+      "takenRider": {
+        "status": 400,
+        "body": {
+          "error": "這名車手已經被選走了"
+        }
+      },
+      "picksNotArray": {
+        "status": 400,
+        "body": {
+          "error": "請選擇 3 名車手"
+        }
+      }
+    },
+    "identity": {
+      "otherAccountAction": {
+        "status": 409,
+        "body": {
+          "error": "這場比賽已不存在或已被取代"
+        }
+      },
+      "nameFromRequestIgnored": {
+        "id": "ee171a0e-c0e2-462f-be55-c3730695ec8e",
+        "name": "小美"
+      },
+      "otherAccountRaceId": "0bd67035-dfd7-496b-86ac-03314a5d38e5",
+      "ownerRaceUnchanged": true
+    },
+    "fullRace": {
+      "raceId": "4d31a593-0157-411b-87c1-3162607cdc92",
+      "tally": {
+        "steps": 17,
+        "byAction": {
+          "move-3": 4,
+          "move-1": 3,
+          "rest": 7,
+          "move-2": 3
+        }
+      },
+      "rounds": 18,
+      "winner": "你贏了！",
+      "positions": [
+        20,
+        12
+      ],
+      "stats": {
+        "races": 1,
+        "finished": 1,
+        "wins": 1,
+        "bestTurns": 18
+      },
+      "actionAfterFinish": {
+        "status": 400,
+        "body": {
+          "error": "比賽已經結束"
+        }
+      }
+    },
+    "badTickets": {
+      "missing": {
+        "status": 401,
+        "body": {
+          "error": "缺少大廳票證"
+        }
+      },
+      "garbage": {
+        "status": 401,
+        "body": {
+          "error": "票證格式錯誤"
+        }
+      },
+      "tamperedSignature": {
+        "status": 401,
+        "body": {
+          "error": "票證簽章無效"
+        }
+      },
+      "swappedAccount": {
+        "status": 401,
+        "body": {
+          "error": "票證簽章無效"
+        }
+      },
+      "otherGame": {
+        "status": 401,
+        "body": {
+          "error": "票證不是給這款遊戲的"
+        }
+      },
+      "unknownKey": {
+        "status": 401,
+        "body": {
+          "error": "找不到對應的大廳公鑰"
+        }
+      }
+    },
+    "uiBadTicket": {
+      "shown": "票證簽章無效",
+      "retrySignedIn": true
+    },
+    "logout": {
+      "session": {
+        "user": null
+      },
+      "ticketStatus": 401
+    },
+    "relogin": {
+      "stats": {
+        "races": 1,
+        "finished": 1,
+        "wins": 1,
+        "bestTurns": 18
+      },
+      "raceId": "4d31a593-0157-411b-87c1-3162607cdc92"
+    },
+    "localModeAfter": true
+  }
+}

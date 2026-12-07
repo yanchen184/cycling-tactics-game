@@ -2,55 +2,44 @@
 
 ## Purpose
 
-玩家從網站入口到選角的流程。程式基準為 `69e7e12`。本檔描述目前行為；名稱以「缺口」開頭的需求是已知錯誤，不是目標，修正時應改寫。
+玩家從網站入口到選角的流程。程式基準為本分支（基線 `9d6948b`）。基線的缺口 ENTRY-G1、SELECT-G1、MENU-G1 已修正，見 `openspec/baseline-report.md` 的「修正紀錄」。
 
 ## Requirements
 
 ### Requirement: 網站入口
-網站入口 SHALL 顯示「風馳電掣」與版本 0.1.0。
+網站入口 SHALL 是遊戲選單，顯示「風馳電掣」、版本 0.1.0，以及「開始新遊戲」「遊戲設置」「遊戲教學」。
 
 #### Scenario: 開啟網站（ENTRY-1）
 - **WHEN** 玩家開啟網站
-- **THEN** 顯示遊戲名稱與「版本 0.1.0」
+- **THEN** 顯示遊戲名稱、「版本 0.1.0」與三個可按的選單按鈕
 
-### Requirement: 缺口：入口沒有接上遊戲
-目前網站入口 SHALL 只有介紹文字；選單、選角與對戰元件沒有任何入口載入。
+### Requirement: 遊戲設置與教學
+「遊戲設置」SHALL 可以選賽道類型並記在瀏覽器；「遊戲教學」SHALL 說明規則並可返回。
 
-#### Scenario: 尋找開始遊戲的方式（ENTRY-G1）
-- **WHEN** 玩家開啟網站
-- **THEN** 畫面上沒有按鈕、連結或輸入欄
+#### Scenario: 改賽道類型（MENU-1）
+- **WHEN** 玩家在設置選「山地賽道」後返回
+- **THEN** 選單顯示「目前賽道：山地賽道」，重新開啟仍記得
 
-### Requirement: 選角畫面
-直接載入 `components/App.js` 時，「開始新遊戲」SHALL 進入選角畫面。
+#### Scenario: 看教學（MENU-2）
+- **WHEN** 玩家按「遊戲教學」
+- **THEN** 顯示規則（含「先到終點的車隊獲勝」），按「返回」回到選單
 
-#### Scenario: 開始選角（SELECT-1）
-- **WHEN** 玩家按「開始新遊戲」
-- **THEN** 列出 10 名車手，並由玩家先選
+### Requirement: 選角
+「開始新遊戲」SHALL 進入 1-2-2-1 選角；電腦依偏好清單挑人，選完才能開賽。
 
-#### Scenario: 返回選單（SELECT-2）
-- **WHEN** 玩家在選角畫面按「返回」
-- **THEN** 回到選單
+#### Scenario: 輪流選角（SELECT-1）
+- **WHEN** 玩家選 1 號，等電腦選兩名，再選 2、3 號
+- **THEN** 電腦依序選 4、6、7 號，顯示「選擇完成！」
 
-### Requirement: 缺口：選角無法完成
-目前輪到電腦選角時 SHALL 停在第 2 輪，無法進入對戰。
-
-#### Scenario: 玩家選完第一名車手（SELECT-G1）
-- **WHEN** 玩家選了一名車手，再等待 60 秒並點選其他車手
-- **THEN** 仍顯示「第 2 輪選擇: 對手選擇」，只有一名車手被選，也沒有「開始遊戲」
-
-### Requirement: 缺口：設置與教學沒有作用
-目前「遊戲設置」與「遊戲教學」SHALL 沒有任何反應。
-
-#### Scenario: 按下設置或教學（MENU-G1）
-- **WHEN** 玩家按「遊戲設置」或「遊戲教學」
-- **THEN** 畫面沒有改變
+#### Scenario: 重選與返回（SELECT-2）
+- **WHEN** 選完後按「重新選擇」，再按「返回」
+- **THEN** 回到第 1 輪，再回到選單
 
 ## Evidence and limits
 
 | 條件 | 證據 | 狀態 |
 |---|---|---|
-| ENTRY、SELECT、MENU | `client/src/__tests__/playerFlow.test.js` | 通過 |
-| ENTRY-1、ENTRY-G1、SELECT-G1 | 本機建置後以 Chromium 操作；選角等待 8 秒 | 結果相同 |
+| ENTRY、MENU、SELECT | `client/src/__tests__/playerFlow.test.js` | 通過 |
+| 選角到開賽（實際瀏覽器） | `client/e2e/roundtrip.ui.mjs` 步驟 2、10，截圖 04、05、10、14 | 通過（Chromium） |
 
-- 選角與選單只能在測試或改過入口的副本中操作，玩家目前看不到。
-- 1-2-2-1 的選角順序寫在程式裡，但流程停在第 2 輪，無法驗證。
+- 電腦的偏好清單是推定規則，見 `docs/game-rules.md`。

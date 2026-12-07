@@ -1,8 +1,8 @@
 # 自行車策略遊戲「風馳電掣」現況基線
 
-程式基準 `69e7e12`，驗證日期 2026-12-05。產品程式碼沒有修改。
+程式基準 `69e7e12`，驗證日期 2026-12-05。產品程式碼沒有修改。分支 `yanchen184/cycling-tactics-lobby-sso` 的修正見文末「修正紀錄」。
 
-**目前不能玩：網站入口只有介紹文字，沒有接上遊戲。即使接上，選角也會卡在第 2 輪。線上網址是 404，全新安裝後也無法建置。**
+**基線時不能玩：網站入口只有介紹文字，沒有接上遊戲。即使接上，選角也會卡在第 2 輪。線上網址是 404，全新安裝後也無法建置。**
 
 ## 來源與部署
 
@@ -93,3 +93,33 @@ npx -y @fission-ai/openspec@2.3.0 validate --specs --strict --no-interactive
 
 1. 兩個「風馳電掣」要保留哪一個。
 2. 保留本專案的話，是否繼續開發並重新上線。
+
+## 修正紀錄
+
+分支 `yanchen184/cycling-tactics-lobby-sso`，基線 `9d6948b`（本報告的文件提交，建在 origin/main `69e7e12` 之上），驗證日期 2026-12-07。
+
+| 基線缺口 | 現況 | 證據 |
+|---|---|---|
+| 網站入口沒有接上遊戲 | ✅ 入口是遊戲選單 | `playerFlow.test.js` ENTRY-1 |
+| 選角卡在第 2 輪 | ✅ 1-2-2-1 選完可開賽 | SELECT-1、E2E 步驟 2 |
+| 「遊戲設置」「遊戲教學」沒有反應 | ✅ 可選賽道類型、看規則 | MENU-1、MENU-2 |
+| 沒有賽道與比賽規則 | ✅ 20 格賽道、破風、地形、天氣、技能、勝負；數值為推定 | `docs/game-rules.md`、`rules.test.js` 18 項 |
+| 放在子路徑白畫面 | ✅ 相對路徑，可開啟 | 截圖 `docs/screenshots/lobby-sso/15-subpath-build.png` |
+| `npm ci` 失敗、TypeScript 不相容 | ✅ 鎖檔同步，TypeScript 4.9.5 | 乾淨目錄 `npm ci` 與 `npm run build` |
+| 沒有 PR 檢查 | ✅ 新增 `.github/workflows/ci.yml`（只讀、不部署） | PR checks |
+| 沒有帳號 | ✅ 大廳帳號登入、身分、服務端判定、錯票、登出 | `openspec/specs/lobby-account/spec.md`、`docs/lobby-sso.md` |
+
+| 驗證 | 結果 |
+|---|---|
+| 前端測試 | ✅ 20／20 |
+| 服務端測試 | ✅ 41／41 |
+| 大廳帳號 E2E（Chromium、測試大廳） | ✅ 步驟 1–10 |
+| 建置 | ✅ |
+| OpenSpec strict validation | ✅ 4／4 |
+
+仍未解決：
+- 線上網址仍是 404；本分支沒有部署。
+- 服務端 Worker 尚未部署，正式大廳尚未信任遊戲網址，大廳清單仍標「準備中」且簡介不符（見 `docs/lobby-sso.md`）。
+- `npm audit` 的弱點沒有處理（來自 react-scripts）。
+- 兩個「風馳電掣」要保留哪一個仍待決。
+- 數值平衡沒有真人試玩；Node 16 部署流程、Firefox、Safari 與實體手機沒有測。

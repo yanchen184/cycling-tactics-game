@@ -1,146 +1,84 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { CHARACTERS } from '../game/characters.js';
+import { DRAFT_ORDER, HUMAN, aiDraftPick } from '../game/rules.js';
+
+export const AI_DRAFT_DELAY = 600;
 
 /**
- * Character selection screen component
- * Allows player to select characters in snake draft format
+ * 1-2-2-1 選角。電腦的選擇用與服務端相同的偏好清單（aiDraftPick），
+ * 因此畫面顯示的對手車隊就是開賽後的對手車隊。完成後回傳玩家依序選的三名車手。
  */
-function CharacterSelect({ availableCharacters, game, onConfirmSelection, onBack }) {
-  const [selectedCharacters, setSelectedCharacters] = useState([]);
-  const [currentPlayer, setCurrentPlayer] = useState(0); // 0 = player, 1 = opponent
-  const [selectionPhase, setSelectionPhase] = useState(0);
-  const [aiOpponent, setAiOpponent] = useState(true);
-  
-  // Selection order based on snake draft (1-2-2-1)
-  const selectionOrder = [0, 1, 1, 0, 0, 1];
-  
-  // Initialize selection phase when component mounts
+function CharacterSelect({ onConfirm, onBack, busy = false, children }) {
+  const [order, setOrder] = useState([]);
+  const done = order.length >= DRAFT_ORDER.length;
+  const turn = done ? null : DRAFT_ORDER[order.length];
+
   useEffect(() => {
-    setCurrentPlayer(selectionOrder[0]);
-  }, []);
-  
-  // Handle AI opponent selection automatically
-  useEffect(() => {
-    if (aiOpponent && currentPlayer === 1) {
-      setTimeout(() => {
-        // AI makes a random selection from available characters
-        const availableIds = availableCharacters
-          .filter(char => !selectedCharacters.includes(char.id))
-          .map(char => char.id);
-        
-        if (availableIds.length > 0) {
-          const randomIndex = Math.floor(Math.random() * availableIds.length);
-          handleCharacterSelect(availableIds[randomIndex]);
-        }
-      }, 1000); // Delay for 1 second to simulate thinking
-    }
-  }, [currentPlayer, aiOpponent, availableCharacters, selectedCharacters]);
-  
-  /**
-   * Handle character selection
-   * @param {number} characterId - ID of the selected character
-   */
-  const handleCharacterSelect = (characterId) => {
-    // Check if it's the player's turn and character is not already selected
-    if (currentPlayer === 0 || !aiOpponent) {
-      if (selectedCharacters.includes(characterId)) {
-        return; // Character already selected
-      }
-      
-      // Add character to selected list
-      setSelectedCharacters([...selectedCharacters, characterId]);
-      
-      // Move to next selection phase
-      const nextPhase = selectionPhase + 1;
-      setSelectionPhase(nextPhase);
-      
-      // Check if all characters have been selected
-      if (nextPhase >= selectionOrder.length) {
-        // Selection complete
-        const playerCharacters = availableCharacters.filter(char => 
-          selectedCharacters.includes(char.id) && 
-          selectionOrder[selectedCharacters.indexOf(char.id)] === 0
-        );
-        
-        onConfirmSelection(playerCharacters);
-      } else {
-        // Set next player
-        setCurrentPlayer(selectionOrder[nextPhase]);
-      }
-    }
+    if (done || turn === HUMAN) return undefined;
+    const timer = setTimeout(() => setOrder((current) => [...current, aiDraftPick(current)]), AI_DRAFT_DELAY);
+    return () => clearTimeout(timer);
+  }, [done, turn, order.length]);
+
+  const pickedBy = (id) => {
+    const index = order.indexOf(id);
+    return index < 0 ? null : DRAFT_ORDER[index];
   };
-  
-  /**
-   * Check if a character is selected
-   * @param {number} characterId - ID of the character to check
-   * @returns {boolean} True if character is selected
-   */
-  const isCharacterSelected = (characterId) => {
-    return selectedCharacters.includes(characterId);
+  const humanPicks = order.filter((_, index) => DRAFT_ORDER[index] === HUMAN);
+
+  const choose = (id) => {
+    if (turn !== HUMAN || order.includes(id)) return;
+    setOrder((current) => [...current, id]);
   };
-  
-  /**
-   * Get selection info text
-   * @returns {string} Selection phase info
-   */
-  const getSelectionInfo = () => {
-    if (selectionPhase >= selectionOrder.length) {
-      return "選擇完成！";
-    }
-    
-    const playerText = currentPlayer === 0 ? "您的選擇" : "對手選擇";
-    return `第 ${selectionPhase + 1} 輪選擇: ${playerText}`;
-  };
-  
-  /**
-   * Get selection status for a character
-   * @param {number} characterId - ID of the character to check
-   * @returns {string} Selection status text
-   */
-  const getSelectionStatus = (characterId) => {
-    if (!isCharacterSelected(characterId)) {
-      return "";
-    }
-    
-    const index = selectedCharacters.indexOf(characterId);
-    const selectedBy = selectionOrder[index] === 0 ? "您" : "對手";
-    return `${selectedBy}的選擇`;
-  };
-  
+
+  const info = done
+    ? '選擇完成！'
+    : `第 ${order.length + 1} 輪選擇: ${turn === HUMAN ? '您的選擇' : '對手選擇'}`;
+
   return (
     <div className="character-select-screen">
       <h2>選擇角色</h2>
-      <p className="selection-info">{getSelectionInfo()}</p>
-      
+      <p className="selection-info" data-testid="draft-status" aria-live="polite">{info}</p>
+      {children}
       <div className="character-grid">
-        {availableCharacters.map(character => (
-          <div 
-            key={character.id}
-            className={`character-card ${isCharacterSelected(character.id) ? 'selected' : ''}`}
-            onClick={() => handleCharacterSelect(character.id)}
-          >
-            <div className="character-image">
-              {/* Placeholder for character image */}
-              {character.name.charAt(0)}
-            </div>
-            <div className="character-name">{character.name}</div>
-            <div className="character-type">{character.type}</div>
-            <div className="selection-status">{getSelectionStatus(character.id)}</div>
-          </div>
-        ))}
+        {CHARACTERS.map((character) => {
+          const owner = pickedBy(character.id);
+          const selectable = turn === HUMAN && owner === null;
+          return (
+            <button
+              type="button"
+              key={character.id}
+              className={`character-card ${owner === null ? '' : `selected picked-${owner === HUMAN ? 'me' : 'ai'}`}`}
+              data-testid={`draft-card-${character.id}`}
+              disabled={!selectable}
+              onClick={() => choose(character.id)}
+            >
+              <div className="character-image">{character.name.charAt(0)}</div>
+              <div className="character-name">{character.name}</div>
+              <div className="character-type">{character.type}・體力 {character.stamina}</div>
+              <div className="character-ability">
+                <strong>{character.ability.name}</strong>：{character.ability.description}
+              </div>
+              <div className="selection-status">{owner === null ? '' : `${owner === HUMAN ? '您' : '對手'}的選擇`}</div>
+            </button>
+          );
+        })}
       </div>
-      
+
       <div className="selection-controls">
-        <button onClick={onBack}>返回</button>
-        {selectionPhase >= selectionOrder.length && (
-          <button className="primary" onClick={() => {
-            const playerCharacters = availableCharacters.filter(char => 
-              selectedCharacters.includes(char.id) && 
-              selectionOrder[selectedCharacters.indexOf(char.id)] === 0
-            );
-            onConfirmSelection(playerCharacters);
-          }}>
-            開始遊戲
-          </button>
+        {onBack && <button type="button" className="menu-button" data-testid="draft-back" onClick={onBack}>返回</button>}
+        {done && (
+          <>
+            <button type="button" className="menu-button" data-testid="draft-reset" onClick={() => setOrder([])}>重新選擇</button>
+            <button
+              type="button"
+              className="menu-button primary"
+              data-testid="draft-confirm"
+              disabled={busy}
+              onClick={() => onConfirm(humanPicks)}
+            >
+              開始遊戲
+            </button>
+          </>
         )}
       </div>
     </div>
