@@ -6,6 +6,8 @@
     "start": "cd client && npm start",
     "build": "cd client && npm run build",
     "test": "cd client && npm test",
+    "test:server": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test server/test/*.test.js",
+    "test:lobby": "cd client && npx playwright test -c e2e/playwright.config.mjs",
     "eject": "cd client && npm run eject",
     "install-deps": "cd client && npm install"
   }

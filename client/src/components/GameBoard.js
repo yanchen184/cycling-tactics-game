@@ -1,351 +1,210 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
+import { characterById } from '../game/characters.js';
+import {
+  AI, FORMATION, HUMAN, MAX_MOVE, MAX_ROUNDS, TERRAINS, TRACK_LENGTH, WEATHERS, legalActions, moveCost,
+} from '../game/rules.js';
 
-/**
- * Game board component - Main gameplay interface
- */
-function GameBoard({ game, track, playerData, onExitGame }) {
-  const [gameState, setGameState] = useState({});
-  const [selectedCharacter, setSelectedCharacter] = useState(null);
-  const [activeAction, setActiveAction] = useState(null);
-  const [gameLog, setGameLog] = useState([]);
-  const [isPlayerTurn, setIsPlayerTurn] = useState(true);
-  
-  // Initialize game state when component mounts
-  useEffect(() => {
-    if (game) {
-      updateGameState();
-      
-      // Add initial game log entry
-      addToGameLog("遊戲開始！準備在終點線前擊敗對手。");
-    }
-  }, [game]);
-  
-  // Handle AI opponent turns automatically
-  useEffect(() => {
-    if (game && gameState.currentTurn === 1 && playerData.opponentType === 'ai') {
-      // Slight delay for AI to make its move
-      const aiTimer = setTimeout(() => {
-        executeAiMove();
-      }, 1500);
-      
-      return () => clearTimeout(aiTimer);
-    }
-  }, [gameState.currentTurn, game, playerData.opponentType]);
-  
-  /**
-   * Update local game state from game instance
-   */
-  const updateGameState = () => {
-    if (game) {
-      const state = game.getGameState();
-      setGameState(state);
-      setIsPlayerTurn(state.currentTurn === 0);
-    }
-  };
-  
-  /**
-   * Add entry to game log
-   * @param {string} message - Log message
-   */
-  const addToGameLog = (message) => {
-    setGameLog(prevLog => [message, ...prevLog]);
-  };
-  
-  /**
-   * Handle character selection
-   * @param {Object} character - Selected character
-   */
-  const handleCharacterSelect = (character) => {
-    if (isPlayerTurn) {
-      setSelectedCharacter(character);
-      setActiveAction(null);
-    }
-  };
-  
-  /**
-   * Handle action button click
-   * @param {string} action - Action type
-   */
-  const handleActionSelect = (action) => {
-    if (isPlayerTurn && selectedCharacter) {
-      setActiveAction(action);
-    }
-  };
-  
-  /**
-   * Execute player action
-   * @param {Object} actionParams - Action parameters
-   */
-  const executeAction = (actionParams) => {
-    if (!isPlayerTurn || !selectedCharacter || !activeAction) {
-      return;
-    }
-    
-    // Execute action in game
-    const result = game.executeAction(0, activeAction, {
-      characterId: selectedCharacter.id,
-      ...actionParams
-    });
-    
-    // Log the result
-    addToGameLog(result.message || `${selectedCharacter.name} 執行了 ${activeAction} 動作`);
-    
-    // Update game state
-    updateGameState();
-    
-    // Reset selections
-    setSelectedCharacter(null);
-    setActiveAction(null);
-  };
-  
-  /**
-   * Execute AI opponent move
-   */
-  const executeAiMove = () => {
-    // Simple AI just makes random moves for now
-    const aiPlayer = 1;
-    const aiCharacters = gameState.selectedCharacters?.[aiPlayer] || [];
-    
-    if (aiCharacters.length > 0) {
-      // Select random character
-      const randomCharIndex = Math.floor(Math.random() * aiCharacters.length);
-      const selectedChar = aiCharacters[randomCharIndex];
-      
-      // Select random action
-      const actions = ['move', 'swap', 'ability', 'rest'];
-      const randomAction = actions[Math.floor(Math.random() * actions.length)];
-      
-      // Prepare action params based on action type
-      let actionParams = { characterId: selectedChar.id };
-      
-      if (randomAction === 'move') {
-        actionParams.spaces = Math.floor(Math.random() * 3) + 1; // 1-3 spaces
-      } else if (randomAction === 'swap') {
-        // Find another character to swap with
-        const otherChars = aiCharacters.filter(c => c.id !== selectedChar.id);
-        if (otherChars.length > 0) {
-          const targetChar = otherChars[Math.floor(Math.random() * otherChars.length)];
-          actionParams.targetCharacterId = targetChar.id;
-        } else {
-          // Fall back to move if no swap target
-          actionParams.spaces = Math.floor(Math.random() * 3) + 1;
-        }
-      }
-      
-      // Execute the AI action
-      const result = game.executeAction(aiPlayer, randomAction, actionParams);
-      
-      // Log the result
-      addToGameLog(`對手的 ${selectedChar.name} ${result.message || '執行了一個動作'}`);
-      
-      // Update game state
-      updateGameState();
-    }
-  };
-  
-  /**
-   * Render active action panel based on selected action
-   * @returns {JSX.Element} Action panel component
-   */
-  const renderActionPanel = () => {
-    if (!selectedCharacter) {
-      return <p>請選擇一名單車手來執行動作。</p>;
-    }
-    
-    if (!activeAction) {
-      return (
-        <div>
-          <p>選擇要執行的動作：</p>
-          <div className="action-buttons">
-            <button 
-              className="action-button"
-              onClick={() => handleActionSelect('move')}
-            >
-              踩踏
-            </button>
-            <button 
-              className="action-button"
-              onClick={() => handleActionSelect('swap')}
-            >
-              換位
-            </button>
-            <button 
-              className="action-button"
-              onClick={() => handleActionSelect('ability')}
-            >
-              技能
-            </button>
-            <button 
-              className="action-button"
-              onClick={() => handleActionSelect('rest')}
-            >
-              休息
-            </button>
-          </div>
-        </div>
-      );
-    }
-    
-    // Render specific action panel based on active action
-    switch(activeAction) {
-      case 'move':
-        return (
-          <div>
-            <p>移動距離：</p>
-            <div className="action-buttons">
-              <button 
-                className="action-button"
-                onClick={() => executeAction({ spaces: 1 })}
-              >
-                1 格
-              </button>
-              <button 
-                className="action-button"
-                onClick={() => executeAction({ spaces: 2 })}
-              >
-                2 格
-              </button>
-              <button 
-                className="action-button"
-                onClick={() => executeAction({ spaces: 3 })}
-              >
-                3 格
-              </button>
-            </div>
-            <button onClick={() => setActiveAction(null)}>返回</button>
-          </div>
-        );
-        
-      case 'swap':
-        return (
-          <div>
-            <p>選擇要交換位置的隊友：</p>
-            <div className="action-buttons">
-              {gameState.selectedCharacters?.[0]
-                .filter(char => char.id !== selectedCharacter.id)
-                .map(char => (
-                  <button 
-                    key={char.id}
-                    className="action-button"
-                    onClick={() => executeAction({ targetCharacterId: char.id })}
-                  >
-                    {char.name}
-                  </button>
-                ))
-              }
-            </div>
-            <button onClick={() => setActiveAction(null)}>返回</button>
-          </div>
-        );
-        
-      case 'ability':
-        return (
-          <div>
-            <p>使用技能：</p>
-            <div className="action-buttons">
-              {selectedCharacter.abilities?.map((ability, index) => (
-                <button 
-                  key={index}
-                  className="action-button"
-                  onClick={() => executeAction({ abilityIndex: index })}
-                >
-                  {ability.name}
-                </button>
-              )) || <p>無可用技能</p>}
-            </div>
-            <button onClick={() => setActiveAction(null)}>返回</button>
-          </div>
-        );
-        
-      case 'rest':
-        return (
-          <div>
-            <p>確定要休息恢復體力嗎？</p>
-            <div className="action-buttons">
-              <button 
-                className="action-button primary"
-                onClick={() => executeAction({})}
-              >
-                確定
-              </button>
-              <button 
-                className="action-button"
-                onClick={() => setActiveAction(null)}
-              >
-                取消
-              </button>
-            </div>
-          </div>
-        );
-        
-      default:
-        return null;
-    }
-  };
-  
+const sum = (values) => values.reduce((total, value) => total + value, 0);
+
+function TrackView({ race }) {
+  const squares = race.track.map((terrain, index) => ({ terrain, square: index + 1 }));
   return (
-    <div className="game-board">
-      <div className="game-header">
-        <h2>風馳電掣</h2>
-        <div>
-          <span>回合：{gameState.turnNumber || 1}</span>
-          <span className="weather-display">天氣：{gameState.weather || '晴朗'}</span>
-        </div>
-        <button onClick={onExitGame}>退出</button>
+    <div className="track-display" data-testid="track">
+      <div className="track-square start" data-testid="track-start">
+        起點
+        {race.teams.map((team, index) => (team.position === 0 ? <TeamMarker key={index} team={index} /> : null))}
       </div>
-      
-      <div className="track-display">
-        {/* Render track visualization here */}
-        <p>賽道可視化區域</p>
-        
-        {/* Render character positions on track */}
-        <div className="track-positions">
-          {/* Map positions and characters */}
+      {squares.map(({ terrain, square }) => (
+        <div key={square} className={`track-square terrain-${terrain}`} data-testid="track-square" title={TERRAINS[terrain].name}>
+          <span className="square-number">{square === TRACK_LENGTH ? '終點' : square}</span>
+          <span className="square-terrain">{TERRAINS[terrain].name}</span>
+          {race.teams.map((team, index) => (team.position === square ? <TeamMarker key={index} team={index} /> : null))}
         </div>
-      </div>
-      
-      <div className="player-area">
-        <h3>{isPlayerTurn ? '您的回合' : '對手回合'}</h3>
-        
-        <div className="player-formation">
-          {gameState.selectedCharacters?.[0]?.map(character => (
-            <div 
-              key={character.id}
-              className={`cyclist-card ${selectedCharacter?.id === character.id ? 'active' : ''}`}
-              onClick={() => handleCharacterSelect(character)}
-            >
-              <div className="cyclist-avatar">
-                {character.name.charAt(0)}
+      ))}
+    </div>
+  );
+}
+
+function TeamMarker({ team }) {
+  return (
+    <span className={`team-marker team-${team}`} data-testid={`team-marker-${team}`}>
+      {team === HUMAN ? '我' : '敵'}
+    </span>
+  );
+}
+
+function TeamPanel({ race, index }) {
+  const team = race.teams[index];
+  const isTurn = race.status === 'playing' && race.turn === index;
+  return (
+    <section className={`player-formation ${isTurn ? 'active' : ''}`} data-testid={`team-${index}`} aria-label={team.name}>
+      <h3>
+        {team.name}
+        <span className="team-position">第 {team.position} 格</span>
+      </h3>
+      {team.riders.map((rider, slot) => {
+        const character = characterById(rider.id);
+        const used = team.abilitiesUsed.includes(rider.id);
+        return (
+          <div key={rider.id} className={`cyclist-card ${slot === 0 ? 'active' : ''}`} data-testid={`rider-${rider.id}`}>
+            <div className="cyclist-avatar">{character.name.charAt(0)}</div>
+            <div className="cyclist-info">
+              <div className="cyclist-name">{FORMATION[slot]}｜{character.name}</div>
+              <div className="stamina-bar" aria-label={`體力 ${rider.stamina}/${rider.max}`}>
+                <div className="stamina-fill" style={{ width: `${(rider.stamina / rider.max) * 100}%` }} />
               </div>
-              <div className="cyclist-name">{character.name}</div>
-              <div className="cyclist-position">位置: {character.position === 0 ? '領先' : 
-                             character.position === 1 ? '中間' : '後衛'}</div>
-              <div className="stamina-bar">
-                <div 
-                  className="stamina-fill" 
-                  style={{ width: `${(character.currentStamina / character.stats.stamina) * 100}%` }}
-                ></div>
-              </div>
-              <div className="stamina-text">
-                體力: {Math.round(character.currentStamina)}/{character.stats.stamina}
-              </div>
+              <div className="cyclist-stamina">體力 {rider.stamina}/{rider.max}・技能{used ? '已用' : '可用'}</div>
             </div>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+function ActionPanel({ race, onAction, busy }) {
+  const [swapFirst, setSwapFirst] = useState(null);
+  const legal = useMemo(() => legalActions(race), [race]);
+  const myTurn = race.status === 'playing' && race.turn === HUMAN;
+  const team = race.teams[HUMAN];
+  const disabled = busy || !myTurn;
+  const canMove = (spaces) => legal.some((a) => a.type === 'move' && a.spaces === spaces);
+  const canAbility = (riderId) => legal.some((a) => a.type === 'ability' && a.riderId === riderId);
+
+  const send = (action) => {
+    setSwapFirst(null);
+    onAction(action);
+  };
+  const pickSwap = (riderId) => {
+    if (swapFirst === null) setSwapFirst(riderId);
+    else if (swapFirst === riderId) setSwapFirst(null);
+    else send({ type: 'swap', a: swapFirst, b: riderId });
+  };
+
+  return (
+    <div className="action-panel" data-testid="action-panel">
+      <h3>你的行動</h3>
+      <div className="action-group">
+        <span className="action-label">踩踏</span>
+        <div className="action-buttons">
+          {Array.from({ length: MAX_MOVE }, (_, i) => i + 1).map((spaces) => (
+            <button
+              type="button"
+              key={spaces}
+              className="action-button primary"
+              data-testid={`action-move-${spaces}`}
+              disabled={disabled || !canMove(spaces)}
+              onClick={() => send({ type: 'move', spaces })}
+            >
+              前進 {spaces} 格（耗 {sum(moveCost(race, HUMAN, spaces))}）
+            </button>
+          ))}
+          <button type="button" className="action-button" data-testid="action-rest" disabled={disabled} onClick={() => send({ type: 'rest' })}>
+            休息（全隊 +3）
+          </button>
+        </div>
+      </div>
+
+      <div className="action-group">
+        <span className="action-label">技能（每人每場一次，用完結束回合）</span>
+        <div className="action-buttons">
+          {team.riders.map((rider) => {
+            const { ability, name } = characterById(rider.id);
+            return (
+              <button
+                type="button"
+                key={rider.id}
+                className="action-button"
+                data-testid={`action-ability-${rider.id}`}
+                disabled={disabled || !canAbility(rider.id)}
+                title={ability.description}
+                onClick={() => send({ type: 'ability', riderId: rider.id })}
+              >
+                {name}：{ability.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="action-group">
+        <span className="action-label">
+          換位（不結束回合，每回合一次）{swapFirst !== null && `：已選 ${characterById(swapFirst).name}，再選一名隊友`}
+        </span>
+        <div className="action-buttons">
+          {team.riders.map((rider, slot) => (
+            <button
+              type="button"
+              key={rider.id}
+              className={`action-button ${swapFirst === rider.id ? 'selected' : ''}`}
+              data-testid={`action-swap-${rider.id}`}
+              aria-pressed={swapFirst === rider.id}
+              disabled={disabled || team.swapUsed}
+              onClick={() => pickSwap(rider.id)}
+            >
+              {FORMATION[slot]}｜{characterById(rider.id).name}
+            </button>
           ))}
         </div>
-        
-        <div className="action-panel">
-          {renderActionPanel()}
-        </div>
       </div>
-      
-      <div className="game-log">
-        <h4>遊戲日誌</h4>
-        {gameLog.map((entry, index) => (
-          <div key={index} className="log-entry">
-            {entry}
-          </div>
+    </div>
+  );
+}
+
+function RaceResult({ race, onPlayAgain, onExit }) {
+  const text = race.winner === null ? '雙方平手' : race.winner === HUMAN ? '你贏了！' : '對手獲勝';
+  return (
+    <div className="race-result" data-testid="race-result" role="status">
+      <h3>{text}</h3>
+      <p>
+        共 {race.round} 回合・{race.teams[HUMAN].name} 第 {race.teams[HUMAN].position} 格・{race.teams[AI].name} 第 {race.teams[AI].position} 格
+      </p>
+      <div className="action-buttons">
+        {onPlayAgain && (
+          <button type="button" className="menu-button primary" data-testid="play-again" onClick={onPlayAgain}>再玩一次</button>
+        )}
+        {onExit && (
+          <button type="button" className="menu-button" data-testid="exit-to-menu" onClick={onExit}>返回選單</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** 比賽畫面只負責顯示與送出行動；狀態由本機或服務端決定。 */
+function GameBoard({ race, onAction, busy = false, error = '', onExit, onPlayAgain }) {
+  const turnText = race.status === 'finished'
+    ? '比賽結束'
+    : race.turn === HUMAN ? '輪到你' : '對手行動中…';
+  return (
+    <div className="game-board" data-testid="game-board">
+      <header className="game-header">
+        <span data-testid="round">第 {Math.min(race.round, MAX_ROUNDS)} / {MAX_ROUNDS} 回合</span>
+        <span data-testid="weather" title={WEATHERS[race.weather].description}>天氣：{WEATHERS[race.weather].name}</span>
+        <span data-testid="turn-indicator" aria-live="polite">{turnText}</span>
+        {onExit && race.status === 'playing' && (
+          <button type="button" className="action-button" data-testid="leave-race" onClick={onExit}>離開比賽</button>
+        )}
+      </header>
+
+      <TrackView race={race} />
+      {error && <p className="game-error" role="alert" data-testid="game-error">{error}</p>}
+
+      <div className="formations">
+        <TeamPanel race={race} index={HUMAN} />
+        <TeamPanel race={race} index={AI} />
+      </div>
+
+      {race.status === 'finished'
+        ? <RaceResult race={race} onPlayAgain={onPlayAgain} onExit={onExit} />
+        : <ActionPanel race={race} onAction={onAction} busy={busy} />}
+
+      <section className="game-log" aria-label="比賽紀錄">
+        <h3>比賽紀錄</h3>
+        {race.log.slice(-8).reverse().map((line, index) => (
+          <div key={`${race.log.length - index}`} className="log-entry">{line}</div>
         ))}
-      </div>
+      </section>
     </div>
   );
 }

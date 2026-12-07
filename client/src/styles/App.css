@@ -1,12 +1,33 @@
 .App {
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  justify-content: flex-start;
+  padding-bottom: var(--spacing-large);
 }
+
+.app-toolbar {
+  width: 100%;
+  max-width: 1400px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-small);
+  padding: var(--spacing-small) var(--spacing-medium);
+}
+
+.mode-tabs { display: flex; gap: var(--spacing-small); }
+.mode-tabs a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--text-color);
+  text-decoration: none;
+  background: #eef1f5;
+}
+.mode-tabs a[aria-current='page'] { background: var(--primary-color); color: #fff; }
 
 /* Menu Screen Styles */
 .menu-screen {
@@ -130,7 +151,6 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100%;
   max-width: 1400px;
   padding: var(--spacing-medium);
 }
@@ -143,7 +163,9 @@
 }
 
 .track-display {
-  height: 300px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
   background-color: var(--card-background);
   margin-bottom: var(--spacing-medium);
   border-radius: var(--border-radius);
@@ -206,6 +228,7 @@
 
 .action-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--spacing-small);
   margin-top: var(--spacing-small);
 }
@@ -263,4 +286,45 @@
     width: 100%;
     max-width: 200px;
   }
+}
+/* 本版加入：賽道格、隊伍標記、結果與錯誤 */
+.menu-screen { min-height: 70vh; }
+.version-number { position: static; }
+.menu-track { color: var(--text-light); }
+.menu-button:disabled, .action-button:disabled, .character-card:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.character-card { text-align: left; border: 2px solid transparent; font: inherit; color: inherit; }
+.character-card.picked-me { border-color: var(--primary-color); }
+.character-card.picked-ai { border-color: var(--error-color); opacity: 0.7; }
+.character-image { height: 90px; font-size: 2rem; }
+.character-ability { font-size: 0.85rem; margin-top: 6px; }
+.selection-status { font-size: 0.8rem; color: var(--text-light); min-height: 1em; }
+.selection-controls { gap: var(--spacing-small); flex-wrap: wrap; }
+.track-type-picker { display: flex; flex-wrap: wrap; gap: var(--spacing-medium); border: 1px solid #e0e0e0; border-radius: var(--border-radius); }
+.track-square { position: relative; min-height: 64px; padding: 4px; border-radius: var(--border-radius); background: #f3f5f8; font-size: 0.75rem; display: flex; flex-direction: column; gap: 2px; }
+.track-square.start { background: #e8f5e9; font-weight: bold; }
+.terrain-uphill { background: #fff3e0; }
+.terrain-steep { background: #ffe0b2; }
+.terrain-downhill { background: #e3f2fd; }
+.terrain-turn { background: #f3e5f5; }
+.terrain-cobble { background: #eceff1; }
+.square-number { font-weight: bold; }
+.team-marker { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-weight: bold; }
+.team-marker.team-0 { background: var(--primary-color); }
+.team-marker.team-1 { background: var(--error-color); }
+.formations { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--spacing-medium); }
+.player-formation { flex-direction: column; align-items: stretch; background: var(--card-background); border-radius: var(--border-radius); padding: var(--spacing-small); }
+.player-formation.active { box-shadow: 0 0 0 2px var(--primary-color); }
+.player-formation h3 { display: flex; justify-content: space-between; margin: 4px 0; }
+.cyclist-card { width: auto; display: flex; gap: var(--spacing-small); align-items: center; padding: var(--spacing-small); }
+.cyclist-avatar { width: 40px; height: 40px; margin: 0; flex: none; }
+.cyclist-info { flex: 1; }
+.cyclist-stamina { font-size: 0.8rem; color: var(--text-light); }
+.action-group { margin-bottom: var(--spacing-small); }
+.action-label { font-size: 0.85rem; color: var(--text-light); }
+.action-button.selected { outline: 2px solid var(--secondary-color); }
+.game-error { color: var(--error-color); font-weight: bold; }
+.race-result { background: var(--card-background); border-radius: var(--border-radius); padding: var(--spacing-medium); text-align: center; }
+.tutorial-screen, .settings-screen { max-width: 720px; padding: var(--spacing-large); }
+@media (prefers-reduced-motion: reduce) {
+  .menu-button, .character-card, .stamina-fill { transition: none; }
 }
