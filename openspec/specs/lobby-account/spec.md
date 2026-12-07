@@ -7,15 +7,17 @@
 ## Requirements
 
 ### Requirement: 只在設定服務端時提供大廳模式
-沒有設定 `REACT_APP_CYCLING_TACTICS_API` 時，網站 SHALL 只有本機模式；設定後 SHALL 顯示「本機遊玩」與「大廳帳號」分頁，`#lobby` 進入大廳模式。
+沒有設定 `REACT_APP_CYCLING_TACTICS_API` 時，網站 SHALL 只有本機模式；設定後 SHALL 顯示「本機遊玩」與「大廳帳號」分頁，預設大廳模式，`#local` 進入本機模式。
 
 #### Scenario: 未設定服務端（ENTRY-1）
 - **WHEN** 開啟沒有設定服務端的建置
 - **THEN** 沒有模式分頁，直接是遊戲選單
 
-#### Scenario: 預設本機模式（E2E 步驟 1）
-- **WHEN** 開啟有設定服務端的建置
-- **THEN** 預設停在本機模式，切到「大廳帳號」才需要登入
+#### Scenario: 預設大廳模式（ENTRY-2、E2E 步驟 1）
+- **WHEN** 開啟有設定服務端的建置的網站根目錄（大廳卡片的網址）
+- **THEN** 停在大廳帳號模式；網址帶 `#local` 時是本機模式
+
+`client/src/lobby/GameShell.js` 的 `modeFor`。
 
 ### Requirement: 登入與身分
 大廳模式 SHALL 用大廳 SDK 取得工作階段；沒登入時只顯示登入按鈕，登入後玩家名稱 SHALL 唯讀、取自服務端驗過的票證。
@@ -97,9 +99,10 @@
 | 條件 | 證據 | 狀態 |
 |---|---|---|
 | LOBBY-1～6 | `client/src/__tests__/lobbyMode.test.js` | 通過 |
+| ENTRY-2 | `client/src/__tests__/gameShellMode.test.js` | 通過 |
 | API 與票證 | `server/test/api.test.js`、`server/test/lobbyTicket.test.js` | 通過 |
 | E2E 步驟 1–11 | `client/e2e/roundtrip.ui.mjs`，截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/` | 通過（Chromium） |
 
 - E2E 的大廳是 game-lobby `ad2d1fa`（與正式站同版）以 `wrangler dev` 跑在本機、本機儲存；沒有對正式大廳或正式資料測試。正式大廳目前對 cycling-tactics 取票一律回 403，因為 `games.json` 沒有登記它的 `origins`。
-- 賽道每場隨機，勝負每次不同。2026-12-07 用本機大廳跑兩次：一次電腦第 9 回合獲勝；一次玩家第 10 回合獲勝，勝場與最快獲勝回合在瀏覽器驗過（截圖 09、13 與 `roundtrip.json` 是這次）。平手沒有測試。
+- 賽道每場隨機，勝負每次不同。2026-12-07 用本機大廳跑兩次：一次電腦第 9 回合獲勝；一次玩家第 10 回合獲勝，勝場與最快獲勝回合在瀏覽器驗過。目前的截圖與 `roundtrip.json` 是第三次（改成預設大廳模式後），對手獲勝。平手沒有測試。
 - 服務端尚未部署，正式大廳也尚未信任遊戲網址，見 `docs/lobby-sso.md`。

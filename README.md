@@ -2,7 +2,7 @@
 
 版本: 0.1.0
 
-[![Deploy to GitHub Pages](https://github.com/yanchen184/cycling-tactics-game/actions/workflows/deploy.yml/badge.svg)](https://github.com/yanchen184/cycling-tactics-game/actions/workflows/deploy.yml)
+[![Deploy to cycling.yanchen.app](https://github.com/yanchen184/cycling-tactics-game/actions/workflows/deploy.yml/badge.svg)](https://github.com/yanchen184/cycling-tactics-game/actions/workflows/deploy.yml)
 
 ## 專案概述
 
@@ -129,8 +129,10 @@ cycling-tactics-game/
 
 ## 在線演示
 
-本專案使用 GitHub Pages 進行自動部署，您可以通過以下連結訪問在線演示：
+push 到 main 時，`.github/workflows/deploy.yml` 建置前端並以 `wrangler deploy` 部署 `server/` 的 Worker（前端靜態檔與 `/api/*` 同一支），網址：
 
-[風馳電掣在線演示](https://yanchen184.github.io/cycling-tactics-game/)
+<https://cycling.yanchen.app/>（遊戲王大廳 <https://game.yanchen.app> 的卡片開這個網址，預設大廳帳號模式；`#local` 是本機遊玩）
+
+需要 repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。
 
 當前版本：v0.1.0

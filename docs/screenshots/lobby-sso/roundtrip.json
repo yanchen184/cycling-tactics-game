@@ -1,11 +1,11 @@
 {
-  "run": "mxd2oba4",
+  "run": "mxdg2f1j",
   "lobby": "http://localhost:8801",
   "lobbyCommit": "ad2d1fa",
   "api": "http://localhost:8798",
   "checks": {
     "returnTarget": {
-      "requested": "http://localhost:3177/#lobby",
+      "requested": "http://localhost:3177/",
       "landed": "http://localhost:8801/",
       "lobbyHome": true
     },
@@ -14,7 +14,7 @@
       "playerName": "阿明"
     },
     "reloadKeepsRace": {
-      "raceId": "91d75bbf-e681-4dc4-af0c-f8ee9f72255b",
+      "raceId": "45822d29-8b74-4d65-a9ba-d2d92b809254",
       "round": 2,
       "weather": "sunny",
       "positions": [
@@ -75,33 +75,33 @@
         }
       },
       "nameFromRequestIgnored": {
-        "id": "4de0b28c-cdc5-42a1-a784-46f4fbab365c",
+        "id": "ed99c82f-a2c0-46d8-9439-745c3822cc15",
         "name": "小美"
       },
-      "otherAccountRaceId": "cd0ed9a1-1bad-4293-9b58-9fa71cda0bcd",
+      "otherAccountRaceId": "d4c586ab-c6ee-4a1e-90ce-d14df5669151",
       "ownerRaceUnchanged": true
     },
     "fullRace": {
-      "raceId": "91d75bbf-e681-4dc4-af0c-f8ee9f72255b",
+      "raceId": "45822d29-8b74-4d65-a9ba-d2d92b809254",
       "tally": {
-        "steps": 9,
+        "steps": 10,
         "byAction": {
-          "move-3": 7,
+          "move-3": 6,
           "move-1": 1,
-          "rest": 1
+          "rest": 3
         }
       },
-      "rounds": 10,
-      "winner": "你贏了！",
+      "rounds": 11,
+      "winner": "對手獲勝",
       "positions": [
-        20,
-        19
+        19,
+        20
       ],
       "stats": {
         "races": 1,
         "finished": 1,
-        "wins": 1,
-        "bestTurns": 10
+        "wins": 0,
+        "bestTurns": null
       },
       "actionAfterFinish": {
         "status": 400,
@@ -149,7 +149,7 @@
       }
     },
     "replay": {
-      "jti": "598af3e4-6888-4d2a-86de-72ceef63d853",
+      "jti": "8254ac13-f9ed-4ff8-93b0-0bcf034b0838",
       "firstUse": 200,
       "replay": {
         "status": 401,
@@ -172,10 +172,10 @@
       "stats": {
         "races": 1,
         "finished": 1,
-        "wins": 1,
-        "bestTurns": 10
+        "wins": 0,
+        "bestTurns": null
       },
-      "raceId": "91d75bbf-e681-4dc4-af0c-f8ee9f72255b"
+      "raceId": "45822d29-8b74-4d65-a9ba-d2d92b809254"
     },
     "localModeAfter": true,
     "mobile": {
@@ -186,8 +186,8 @@
       "stats": {
         "races": 2,
         "finished": 1,
-        "wins": 1,
-        "bestTurns": 10
+        "wins": 0,
+        "bestTurns": null
       },
       "round": 2,
       "horizontalOverflowPx": 0
