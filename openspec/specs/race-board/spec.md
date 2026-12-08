@@ -59,6 +59,11 @@
 - **WHEN** 執行 `client/e2e/uiux.walkthrough.mjs`，1440 與 390 各從選單打完一場
 - **THEN** 每步 `report.json` 的小於 44px 清單為空、`overflowX` 為 false（截圖 `docs/screenshots/uiux/`）
 
+#### Scenario: 手機比賽畫面對齊目標稿（pixel-match）
+- **WHEN** 390×844 開局，執行 `client/e2e/pixelmatch.mobile-race.mjs` 對照 `docs/pixel-match/targets/mobile-390-race.png`
+- **THEN** 字級（格號 13.6、車隊標題 16、車手名 12.8、行動標題 19.2、前進按鈕 16）與目標差 0；賽道卡、賽道格、車隊卡、前進按鈕的寬與間距差 ≤4px；其餘高度與位移差來自 44px 觸控目標，差異表見 `docs/acceptance.md`
+- 起點格「起點」獨佔一行，隊伍標記在下一行（`client/src/components/GameBoard.js:15`）
+
 ### Requirement: 比賽規則
 規則 SHALL 計算破風（領騎全額、跟騎減半）、地形、天氣、技能、換位與勝負，且同一個種子產生同一條賽道。勝負 SHALL 在電腦走完該回合後判定：只有一隊過線該隊勝，兩隊同回合過線比全隊剩餘體力，再同平手（`client/src/game/rules.js:227-246`）。電腦 SHALL 以「估計還要幾回合到終點」比較雙方來挑行動（`rules.js:284`、`client/src/game/bots.js`）。
 
@@ -84,6 +89,7 @@
 |---|---|---|
 | BOARD-1～9 | `client/src/__tests__/raceBoard.test.js`（9 項） | 通過 |
 | 44px、無水平捲動 | `client/e2e/uiux.walkthrough.mjs`，`docs/screenshots/uiux/report.json` | 通過（Chromium 1440／390） |
+| 手機比賽畫面 pixel-match | `client/e2e/pixelmatch.mobile-race.mjs`，`docs/pixel-match/measure-mobile-390-race.json`、`compare-mobile-390-race.png` | 通過（Chromium 390，刻意偏離見 `docs/acceptance.md`） |
 | RACE-1、RACE-2 | `client/src/__tests__/playerFlow.test.js` | 通過 |
 | 規則 | `server/test/rules.test.js`、`rulesMatrix.test.js`、`balance.test.js` | 通過 |
 | 大廳模式整場 | `client/e2e/roundtrip.ui.mjs` 步驟 6，截圖 08、09 | 通過（Chromium） |
