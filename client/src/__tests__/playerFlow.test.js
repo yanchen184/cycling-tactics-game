@@ -44,7 +44,7 @@ describe('入口與選單', () => {
   test('[MENU-2] 遊戲教學說明規則並可返回', () => {
     render(<GameApp />);
     click(screen.getByRole('button', { name: '遊戲教學' }));
-    expect(screen.getByTestId('tutorial')).toHaveTextContent('先到終點的車隊獲勝');
+    expect(screen.getByTestId('tutorial')).toHaveTextContent('同回合都過線比全隊剩餘體力');
     click(screen.getByTestId('tutorial-back'));
     expect(screen.getByRole('heading', { name: '風馳電掣' })).toBeInTheDocument();
   });

@@ -75,4 +75,16 @@ describe('比賽畫面', () => {
     renderBoard(flatRace(), { error: '體力不足，無法前進這麼多格' });
     expect(screen.getByRole('alert')).toHaveTextContent('體力不足');
   });
+
+  test('[BOARD-8] 玩家已過線、電腦還有最後一步時，提示同回合判定', () => {
+    const race = flatRace({ turn: AI });
+    race.teams[HUMAN].position = 20;
+    renderBoard(race);
+    expect(screen.getByTestId('turn-indicator')).toHaveTextContent('你已過線，對手最後一步…');
+  });
+
+  test('[BOARD-9] 出口文字可由外層指定', () => {
+    renderBoard(flatRace({ status: 'finished', winner: HUMAN }), { onExit: jest.fn(), exitLabel: '回遊戲大廳' });
+    expect(screen.getByTestId('exit-to-menu')).toHaveTextContent('回遊戲大廳');
+  });
 });

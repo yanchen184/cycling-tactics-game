@@ -328,3 +328,13 @@
 @media (prefers-reduced-motion: reduce) {
   .menu-button, .character-card, .stamina-fill { transition: none; }
 }
+/* 觸控目標最小 44×44px */
+.mode-tabs a, .action-button, .menu-button, .character-card, .lobby-primary, .lobby-secondary, .lobby-link {
+  min-height: 44px;
+  min-width: 44px;
+}
+.mode-tabs a { display: inline-flex; align-items: center; }
+.track-type-picker label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; }
+.action-button { font: inherit; touch-action: manipulation; }
+.action-button:active, .menu-button:active { transform: scale(0.97); transition: transform 100ms ease-out; }
+.action-button:focus-visible, .menu-button:focus-visible, .mode-tabs a:focus-visible { outline: 3px solid var(--secondary-color); outline-offset: 2px; }

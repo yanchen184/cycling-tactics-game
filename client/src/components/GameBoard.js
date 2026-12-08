@@ -151,7 +151,7 @@ function ActionPanel({ race, onAction, busy }) {
   );
 }
 
-function RaceResult({ race, onPlayAgain, onExit }) {
+function RaceResult({ race, onPlayAgain, onExit, exitLabel }) {
   const text = race.winner === null ? '雙方平手' : race.winner === HUMAN ? '你贏了！' : '對手獲勝';
   return (
     <div className="race-result" data-testid="race-result" role="status">
@@ -164,18 +164,25 @@ function RaceResult({ race, onPlayAgain, onExit }) {
           <button type="button" className="menu-button primary" data-testid="play-again" onClick={onPlayAgain}>再玩一次</button>
         )}
         {onExit && (
-          <button type="button" className="menu-button" data-testid="exit-to-menu" onClick={onExit}>返回選單</button>
+          <button type="button" className="menu-button" data-testid="exit-to-menu" onClick={onExit}>{exitLabel}</button>
         )}
       </div>
     </div>
   );
 }
 
+function turnTextFor(race) {
+  if (race.status === 'finished') return '比賽結束';
+  if (race.turn === HUMAN) return '輪到你';
+  if (race.teams[HUMAN].position >= TRACK_LENGTH) return '你已過線，對手最後一步…';
+  return '對手行動中…';
+}
+
 /** 比賽畫面只負責顯示與送出行動；狀態由本機或服務端決定。 */
-function GameBoard({ race, onAction, busy = false, error = '', onExit, onPlayAgain }) {
-  const turnText = race.status === 'finished'
-    ? '比賽結束'
-    : race.turn === HUMAN ? '輪到你' : '對手行動中…';
+function GameBoard({
+  race, onAction, busy = false, error = '', onExit, onPlayAgain, exitLabel = '返回選單', leaveLabel = '離開比賽',
+}) {
+  const turnText = turnTextFor(race);
   return (
     <div className="game-board" data-testid="game-board">
       <header className="game-header">
@@ -183,7 +190,7 @@ function GameBoard({ race, onAction, busy = false, error = '', onExit, onPlayAga
         <span data-testid="weather" title={WEATHERS[race.weather].description}>天氣：{WEATHERS[race.weather].name}</span>
         <span data-testid="turn-indicator" aria-live="polite">{turnText}</span>
         {onExit && race.status === 'playing' && (
-          <button type="button" className="action-button" data-testid="leave-race" onClick={onExit}>離開比賽</button>
+          <button type="button" className="action-button" data-testid="leave-race" onClick={onExit}>{leaveLabel}</button>
         )}
       </header>
 
@@ -196,7 +203,7 @@ function GameBoard({ race, onAction, busy = false, error = '', onExit, onPlayAga
       </div>
 
       {race.status === 'finished'
-        ? <RaceResult race={race} onPlayAgain={onPlayAgain} onExit={onExit} />
+        ? <RaceResult race={race} onPlayAgain={onPlayAgain} onExit={onExit} exitLabel={exitLabel} />
         : <ActionPanel race={race} onAction={onAction} busy={busy} />}
 
       <section className="game-log" aria-label="比賽紀錄">
