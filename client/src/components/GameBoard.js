@@ -12,7 +12,7 @@ function TrackView({ race }) {
   return (
     <div className="track-display" data-testid="track">
       <div className="track-square start" data-testid="track-start">
-        起點
+        <span className="square-number">起點</span>
         {race.teams.map((team, index) => (team.position === 0 ? <TeamMarker key={index} team={index} /> : null))}
       </div>
       {squares.map(({ terrain, square }) => (
