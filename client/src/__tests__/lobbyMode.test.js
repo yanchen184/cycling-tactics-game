@@ -15,6 +15,7 @@ jest.mock('../lobby/lobbyClient', () => {
   }
   return {
     LobbyApiError,
+    LOBBY_ORIGIN: 'https://game.yanchen.app',
     lobbySession: jest.fn(),
     fetchMe: jest.fn(),
     newRace: jest.fn(),
@@ -116,4 +117,11 @@ test('[LOBBY-6] 登出後回到未登入畫面', async () => {
   expect(await screen.findByTestId('lobby-login-button')).toBeInTheDocument();
   expect(client.lobbyLogout).toHaveBeenCalled();
   expect(screen.queryByTestId('game-board')).not.toBeInTheDocument();
+});
+
+test('[LOBBY-7] 比賽中有「回遊戲大廳」出口', async () => {
+  client.lobbySession.mockResolvedValue(player);
+  client.fetchMe.mockResolvedValue({ player, stats: EMPTY, race });
+  renderLobby();
+  expect(await screen.findByTestId('leave-race')).toHaveTextContent('回遊戲大廳');
 });

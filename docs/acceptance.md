@@ -1,0 +1,103 @@
+# 驗收清單
+
+本輪打磨（分支 `yanchen184/polish-uiux-game-logic`）的驗收條件與結果。每條寫成「條件 → 結果 → 證據」。
+
+## 1. 規則矩陣（L1 不變量、L3 規則）
+
+| 條件 | 結果 | 證據 |
+|---|---|---|
+| 地形 6 × 天氣 3 × 領騎 4 種的體力消耗，1–3 格逐一比對公式 | ✅ | `server/test/rulesMatrix.test.js`「L3 體力矩陣」72 項 |
+| 十個技能各自的效果、每場一次 | ✅ | 同檔「L3 十個技能」10 項 |
+| 休息上限、換位不結束回合、第 40 回合同格比體力 | ✅ | 同檔「L3 休息、換位、回合上限」 |
+| 同回合衝線：玩家先過線電腦仍有最後一步；同回合都過線比體力；平手 | ✅ | `server/test/rules.test.js`「終點與回合上限」 |
+| L1：同種子決定性、不改動傳入狀態、體力 0..上限、位置不倒退不超過 20、回合 ≤ 40、電腦行動必合法 | ✅ | `rulesMatrix.test.js`「L1 不變量」，跑 60 場 |
+
+執行：`npm run test:server`。
+
+### 與規則書的差異
+
+原版只有名稱與類型，沒有數值（見 `docs/game-rules.md`）。本輪改動的規則與依據：
+
+| 改動 | 原本 | 現在 | 依據 |
+|---|---|---|---|
+| 衝線判定 | 先到終點立即獲勝 | 每回合結束才判定；同回合都過線比剩餘體力 | 玩家永遠先手，立即獲勝讓先手多一步；改後鏡像對打先手勝率 51% |
+| 電腦行動 | 換位條件 + 單步加權分 | 列出所有「可先換位一次＋行動」走法，用預估到終點回合數打分 | 舊版只看單步分數，不估剩餘體力夠不夠到終點；新版鏡像對打回合上限比例 0%、中位數 9 回合 |
+| 車手體力 | 12、11、11、13、11、15、11、12、11、11 | 8、6、11、5、14、7、10、14、13、15 | 見第 2 節 |
+
+## 2. 無頭自對打（L4）
+
+指令：`npm run selfplay`（200 個種子 × 換邊 = 每組 400 場，約 65 秒）。
+換邊：同一個種子跑兩次，兩隊車手對調，座位勝率只反映先後手，不混入陣容強弱。
+
+| 指標 | 合格區間 | 結果 | |
+|---|---|---|---|
+| 座位公平（鏡像內建電腦，先手勝率） | 50±5% | 51.0% | ✅ |
+| 強對弱（內建電腦 vs 隨機） | > 70% | 98.8% | ✅ |
+| 打到 40 回合上限 | < 5% | 0% | ✅ |
+| 比賽長度中位數 | 8–12 回合 | 9（p10 8、p90 12） | ✅ |
+| 行動熵 | ≥ 2.5 bits | 2.97 | ✅ |
+| 單一行動佔比 | ≤ 45% | 踩 3 格 33% | ✅ |
+| 每名車手勝率（鏡像） | 35–65% | 38.8–57.8% | ✅ |
+| 前瞻一步 vs 內建電腦 | 記錄，不設門檻 | 55% | — |
+
+完整數字：`docs/selfplay-report.json`。小樣本版（80 場）在 `server/test/balance.test.js`，隨 `npm run test:server` 執行。
+
+### 調過的數字與原因
+
+- **車手體力**：舊數值下鏡像對打每名車手勝率 2%–90%。有領騎減免、不受逆風的車手（風之守護、山岳之王）在前面幾乎不耗體力；只有支援技能的車手（戰術大師、補給專家、混亂製造者）拖累全隊。調法：有領騎減免的降體力，純支援的升體力，每次調整後重跑 300 個種子，直到每人 40–55%。
+- **合格區間**：座位 50±5% 與強對弱 >70% 是任務指定；長度 8–12 回合以 20 格賽道、每回合最多 3 格推算，最快 7 回合；熵 2.5 bits 約等於 6 種行動平均出現。
+- **弱點**：前瞻一步對內建電腦只贏 55%，技巧梯度偏小，代表多想一步的收益不大。
+
+## 3. UIUX 走查（1440 桌機、390 手機）
+
+見本檔末「UIUX 結果」一節。
+
+## 4. 正式環境
+
+見本檔末「正式環境結果」一節。
+
+## UIUX 結果
+
+走查腳本：`client/e2e/uiux.walkthrough.mjs`（本機模式，選單 → 教學 → 選角 → 比賽 → 結果 → 再玩一次），輸出 `docs/screenshots/uiux/report.json`。
+大廳登入流程（登入 → 開賽 → 結果 → 再玩一次／回遊戲大廳）由 `npm run test:lobby` 驗，截圖在 `docs/screenshots/lobby-sso/`。
+
+| 條件 | 1440 | 390 |
+|---|---|---|
+| 小於 44px 的可點元素（8 個步驟） | 0 | 0 |
+| 水平溢出 | 無 | 無 |
+| 打完一場並出現結果 | ✅（8 回合） | ✅（10 回合） |
+| 再玩一次回到選角 | ✅ | ✅ |
+| 大廳 e2e（`npm run test:lobby`） | 1/1 通過 | 同一支含 390 截圖 |
+
+### 本輪修正
+
+| 問題 | 修法 |
+|---|---|
+| 手機狀態列字擠在一起 | 回合、天氣、輪到誰、離開改成獨立 chip，天氣加圖示 |
+| 手機行動區要捲 1290px | 移動與休息合併成一個 2 欄 grid，技能與換位各一列三格 |
+| 按鈕文字斷三行 | 「前進 N 格・耗 X」單行，技能／換位按鈕上下兩行（車手名＋技能或位置） |
+| 桌機比賽區寬度隨內容跳動 | 外層 `.app-mode` 置中，`.game-board` 最寬 960px |
+| 結果按鈕靠左 | 置中 |
+| 選角卡頭像沒對齊 | 卡片改直向 flex、內容靠上 |
+| 觸控目標不足 | 按鈕與 chip 最小 44px |
+
+### pixel-match（手機比賽畫面）
+
+目標圖與並排比對：
+- `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\target-mobile-race.png`
+- `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\compare-mobile-race.png`
+
+刻意偏離目標圖的地方：chip 與按鈕維持 44px（目標圖較矮）；換位按鈕保留車手名；天氣用 emoji 圖示；賽道地形以實際隨機賽道為準。
+
+### 截圖
+
+| 步驟 | 1440 | 390 |
+|---|---|---|
+| 選單 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-01-menu.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-01-menu.png` |
+| 教學 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-02-tutorial.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-02-tutorial.png` |
+| 選角 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-04-draft-done.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-04-draft-done.png` |
+| 開賽 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-05-race-start.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-05-race-start.png` |
+| 結果 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-07-result.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-07-result.png` |
+| 大廳結果 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\lobby-sso\09-race-result.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\lobby-sso\20-mobile-race.png` |
+
+大廳 e2e 會在 `LOBBY_DIR`（預設 `C:/Users/user/workspace/game-lobby`）起 wrangler dev，結果取決於那個 checkout 的狀態；本輪用 game-lobby main（71aa9d3）的獨立 worktree 跑。

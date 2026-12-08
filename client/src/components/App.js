@@ -5,7 +5,7 @@ import { AI, HUMAN, RuleError, TRACK_LENGTH, TRACK_TYPES, aiStep, applyAction, c
 import '../styles/App.css';
 
 export const AI_TURN_DELAY = 700;
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 const TRACK_KEY = 'cycling-tactics.trackType';
 
 function loadTrackType() {
@@ -45,7 +45,7 @@ export function Tutorial({ onBack }) {
       <h2>遊戲教學</h2>
       <ol>
         <li>選角：雙方依「你 1 名、對手 2 名、你 2 名、對手 1 名」各選 3 名車手。</li>
-        <li>賽道共 {TRACK_LENGTH} 格，地形決定每格耗多少體力；天氣會再加成。先到終點的車隊獲勝。</li>
+        <li>賽道共 {TRACK_LENGTH} 格，地形決定每格耗多少體力；天氣會再加成。每回合雙方都行動完才判定衝線：只有一方過線就獲勝；同回合都過線比全隊剩餘體力。</li>
         <li>領先位置的車手（領騎）付全額體力，中間與後衛只付一半（捨去）。</li>
         <li>每回合選一個行動：踩踏前進 1–3 格、休息（全隊恢復 3 點）或使用車手技能（每人每場一次）。</li>
         <li>換位不結束回合，每回合可用一次，用來讓體力多的車手去領騎。</li>

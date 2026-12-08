@@ -4,6 +4,7 @@ import {
   AI, FORMATION, HUMAN, MAX_MOVE, MAX_ROUNDS, TERRAINS, TRACK_LENGTH, WEATHERS, legalActions, moveCost,
 } from '../game/rules.js';
 
+const WEATHER_ICONS = { sunny: '☀️', headwind: '💨', rain: '🌧️' };
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 
 function TrackView({ race }) {
@@ -37,7 +38,7 @@ function TeamPanel({ race, index }) {
   const team = race.teams[index];
   const isTurn = race.status === 'playing' && race.turn === index;
   return (
-    <section className={`player-formation ${isTurn ? 'active' : ''}`} data-testid={`team-${index}`} aria-label={team.name}>
+    <section className={`player-formation team-${index} ${isTurn ? 'active' : ''}`} data-testid={`team-${index}`} aria-label={team.name}>
       <h3>
         {team.name}
         <span className="team-position">第 {team.position} 格</span>
@@ -46,15 +47,17 @@ function TeamPanel({ race, index }) {
         const character = characterById(rider.id);
         const used = team.abilitiesUsed.includes(rider.id);
         return (
-          <div key={rider.id} className={`cyclist-card ${slot === 0 ? 'active' : ''}`} data-testid={`rider-${rider.id}`}>
-            <div className="cyclist-avatar">{character.name.charAt(0)}</div>
-            <div className="cyclist-info">
-              <div className="cyclist-name">{FORMATION[slot]}｜{character.name}</div>
-              <div className="stamina-bar" aria-label={`體力 ${rider.stamina}/${rider.max}`}>
-                <div className="stamina-fill" style={{ width: `${(rider.stamina / rider.max) * 100}%` }} />
-              </div>
-              <div className="cyclist-stamina">體力 {rider.stamina}/{rider.max}・技能{used ? '已用' : '可用'}</div>
+          <div
+            key={rider.id}
+            className={`cyclist-card ${slot === 0 ? 'active' : ''}`}
+            data-testid={`rider-${rider.id}`}
+            title={`${FORMATION[slot]}・技能${used ? '已用' : '可用'}`}
+          >
+            <span className="cyclist-name">{character.name}</span>
+            <div className="stamina-bar" aria-label={`體力 ${rider.stamina}/${rider.max}`}>
+              <div className="stamina-fill" style={{ width: `${(rider.stamina / rider.max) * 100}%` }} />
             </div>
+            <span className="cyclist-stamina">{rider.stamina}/{rider.max}</span>
           </div>
         );
       })}
@@ -86,7 +89,7 @@ function ActionPanel({ race, onAction, busy }) {
       <h3>你的行動</h3>
       <div className="action-group">
         <span className="action-label">踩踏</span>
-        <div className="action-buttons">
+        <div className="action-buttons move-grid">
           {Array.from({ length: MAX_MOVE }, (_, i) => i + 1).map((spaces) => (
             <button
               type="button"
@@ -96,18 +99,18 @@ function ActionPanel({ race, onAction, busy }) {
               disabled={disabled || !canMove(spaces)}
               onClick={() => send({ type: 'move', spaces })}
             >
-              前進 {spaces} 格（耗 {sum(moveCost(race, HUMAN, spaces))}）
+              前進 {spaces} 格・耗 {sum(moveCost(race, HUMAN, spaces))}
             </button>
           ))}
           <button type="button" className="action-button" data-testid="action-rest" disabled={disabled} onClick={() => send({ type: 'rest' })}>
-            休息（全隊 +3）
+            休息・全隊 +3
           </button>
         </div>
       </div>
 
       <div className="action-group">
-        <span className="action-label">技能（每人每場一次，用完結束回合）</span>
-        <div className="action-buttons">
+        <span className="action-label">技能（每人每場一次）</span>
+        <div className="action-buttons triple">
           {team.riders.map((rider) => {
             const { ability, name } = characterById(rider.id);
             return (
@@ -120,7 +123,8 @@ function ActionPanel({ race, onAction, busy }) {
                 title={ability.description}
                 onClick={() => send({ type: 'ability', riderId: rider.id })}
               >
-                {name}：{ability.name}
+                <small>{name}</small>
+                <strong>{ability.name}</strong>
               </button>
             );
           })}
@@ -129,9 +133,9 @@ function ActionPanel({ race, onAction, busy }) {
 
       <div className="action-group">
         <span className="action-label">
-          換位（不結束回合，每回合一次）{swapFirst !== null && `：已選 ${characterById(swapFirst).name}，再選一名隊友`}
+          換位（不結束回合）{swapFirst !== null && `：已選 ${characterById(swapFirst).name}，再選一名隊友`}
         </span>
-        <div className="action-buttons">
+        <div className="action-buttons triple">
           {team.riders.map((rider, slot) => (
             <button
               type="button"
@@ -142,16 +146,18 @@ function ActionPanel({ race, onAction, busy }) {
               disabled={disabled || team.swapUsed}
               onClick={() => pickSwap(rider.id)}
             >
-              {FORMATION[slot]}｜{characterById(rider.id).name}
+              <small>{characterById(rider.id).name}</small>
+              <strong>{FORMATION[slot]}</strong>
             </button>
           ))}
         </div>
       </div>
+      <p className="action-note">用完技能結束回合・換位每回合一次</p>
     </div>
   );
 }
 
-function RaceResult({ race, onPlayAgain, onExit }) {
+function RaceResult({ race, onPlayAgain, onExit, exitLabel }) {
   const text = race.winner === null ? '雙方平手' : race.winner === HUMAN ? '你贏了！' : '對手獲勝';
   return (
     <div className="race-result" data-testid="race-result" role="status">
@@ -164,26 +170,37 @@ function RaceResult({ race, onPlayAgain, onExit }) {
           <button type="button" className="menu-button primary" data-testid="play-again" onClick={onPlayAgain}>再玩一次</button>
         )}
         {onExit && (
-          <button type="button" className="menu-button" data-testid="exit-to-menu" onClick={onExit}>返回選單</button>
+          <button type="button" className="menu-button" data-testid="exit-to-menu" onClick={onExit}>{exitLabel}</button>
         )}
       </div>
     </div>
   );
 }
 
+function turnTextFor(race) {
+  if (race.status === 'finished') return '比賽結束';
+  if (race.turn === HUMAN) return '輪到你';
+  if (race.teams[HUMAN].position >= TRACK_LENGTH) return '你已過線，對手最後一步…';
+  return '對手行動中…';
+}
+
 /** 比賽畫面只負責顯示與送出行動；狀態由本機或服務端決定。 */
-function GameBoard({ race, onAction, busy = false, error = '', onExit, onPlayAgain }) {
-  const turnText = race.status === 'finished'
-    ? '比賽結束'
-    : race.turn === HUMAN ? '輪到你' : '對手行動中…';
+function GameBoard({
+  race, onAction, busy = false, error = '', onExit, onPlayAgain, exitLabel = '返回選單', leaveLabel = '離開比賽',
+}) {
+  const turnText = turnTextFor(race);
   return (
     <div className="game-board" data-testid="game-board">
       <header className="game-header">
-        <span data-testid="round">第 {Math.min(race.round, MAX_ROUNDS)} / {MAX_ROUNDS} 回合</span>
-        <span data-testid="weather" title={WEATHERS[race.weather].description}>天氣：{WEATHERS[race.weather].name}</span>
-        <span data-testid="turn-indicator" aria-live="polite">{turnText}</span>
+        <span className="header-chip" data-testid="round">第 {Math.min(race.round, MAX_ROUNDS)}/{MAX_ROUNDS} 回合</span>
+        <span className={`header-chip weather-${race.weather}`} data-testid="weather" title={WEATHERS[race.weather].description}>
+          <span aria-hidden="true">{WEATHER_ICONS[race.weather]}</span> {WEATHERS[race.weather].name}
+        </span>
+        <span className={`header-chip turn ${race.status === 'playing' && race.turn === HUMAN ? 'mine' : ''}`} data-testid="turn-indicator" aria-live="polite">
+          {turnText}
+        </span>
         {onExit && race.status === 'playing' && (
-          <button type="button" className="action-button" data-testid="leave-race" onClick={onExit}>離開比賽</button>
+          <button type="button" className="header-chip leave" data-testid="leave-race" onClick={onExit}>{leaveLabel}</button>
         )}
       </header>
 
@@ -196,15 +213,15 @@ function GameBoard({ race, onAction, busy = false, error = '', onExit, onPlayAga
       </div>
 
       {race.status === 'finished'
-        ? <RaceResult race={race} onPlayAgain={onPlayAgain} onExit={onExit} />
+        ? <RaceResult race={race} onPlayAgain={onPlayAgain} onExit={onExit} exitLabel={exitLabel} />
         : <ActionPanel race={race} onAction={onAction} busy={busy} />}
 
-      <section className="game-log" aria-label="比賽紀錄">
-        <h3>比賽紀錄</h3>
+      <details className="game-log" aria-label="比賽紀錄">
+        <summary>比賽紀錄</summary>
         {race.log.slice(-8).reverse().map((line, index) => (
           <div key={`${race.log.length - index}`} className="log-entry">{line}</div>
         ))}
-      </section>
+      </details>
     </div>
   );
 }

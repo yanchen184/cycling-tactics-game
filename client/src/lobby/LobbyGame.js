@@ -3,6 +3,7 @@ import CharacterSelect from '../components/CharacterSelect';
 import GameBoard from '../components/GameBoard';
 import { TrackTypePicker } from '../components/App';
 import { useLobby } from './LobbyProvider';
+import { LOBBY_ORIGIN } from './lobbyClient';
 
 /** 大廳模式：選角與賽道送服務端開賽，之後每個行動都由服務端判定並回傳最新比賽。錯誤訊息由帳號列顯示。 */
 export default function LobbyGame() {
@@ -33,6 +34,9 @@ export default function LobbyGame() {
       busy={busy}
       onAction={act}
       onPlayAgain={() => setChoosing(true)}
+      onExit={() => window.location.assign(LOBBY_ORIGIN)}
+      exitLabel="回遊戲大廳"
+      leaveLabel="回遊戲大廳"
     />
   );
 }

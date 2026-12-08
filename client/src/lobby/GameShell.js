@@ -39,7 +39,7 @@ export default function GameShell() {
           <LobbyGame />
         </LobbyProvider>
       ) : (
-        <div key="local">
+        <div key="local" className="app-mode">
           {tabs && <div className="app-toolbar">{tabs}</div>}
           <App />
         </div>

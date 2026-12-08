@@ -99,7 +99,7 @@ describe('行動', () => {
     const race = raceWith({ track: flatTrack });
     const used = applyAction(race, HUMAN, { type: 'ability', riderId: 1 });
     assert.equal(used.teams[HUMAN].position, 2);
-    assert.deepEqual(used.teams[HUMAN].riders.map((r) => r.stamina), [12, 11, 11]);
+    assert.deepEqual(used.teams[HUMAN].riders.map((r) => r.stamina), [1, 2, 3].map((id) => CHARACTERS[id - 1].stamina));
     let back = used;
     while (back.turn === AI) back = aiStep(back);
     assert.throws(() => applyAction(back, HUMAN, { type: 'ability', riderId: 1 }), /用過了/);
@@ -120,13 +120,45 @@ describe('行動', () => {
 });
 
 describe('終點與回合上限', () => {
-  it('先到終點的車隊立即獲勝', () => {
+  it('玩家先衝線時不立即結束：電腦還有本回合最後一步', () => {
     const race = raceWith({ track: flatTrack });
     race.teams[HUMAN].position = 18;
-    const done = applyAction(race, HUMAN, { type: 'move', spaces: 3 });
+    const crossed = applyAction(race, HUMAN, { type: 'move', spaces: 3 });
+    assert.equal(crossed.status, 'playing');
+    assert.equal(crossed.turn, AI);
+    assert.equal(crossed.teams[HUMAN].position, 20);
+    assert.match(crossed.log.at(-1), /還有本回合最後一步/);
+    const done = applyAction(crossed, AI, { type: 'rest' });
     assert.equal(done.status, 'finished');
     assert.equal(done.winner, HUMAN);
-    assert.equal(done.teams[HUMAN].position, 20);
+  });
+
+  it('兩隊同回合衝線：剩餘體力多者勝，相同則平手', () => {
+    const race = raceWith({ track: flatTrack, picks: [1, 2, 3] });
+    race.teams[HUMAN].position = 19;
+    race.teams[AI].position = 19;
+    const crossed = applyAction(race, HUMAN, { type: 'move', spaces: 1 });
+    const done = applyAction(crossed, AI, { type: 'move', spaces: 1 });
+    const stamina = (t) => done.teams[t].riders.reduce((sum, r) => sum + r.stamina, 0);
+    const expected = stamina(HUMAN) === stamina(AI) ? null : (stamina(HUMAN) > stamina(AI) ? HUMAN : AI);
+    assert.equal(done.status, 'finished');
+    assert.equal(done.winner, expected);
+
+    const even = raceWith({ track: flatTrack });
+    even.teams[HUMAN].position = 19;
+    even.teams[AI].position = 19;
+    even.teams[AI].riders = even.teams[HUMAN].riders.map((r) => ({ ...r }));
+    const tie = applyAction(applyAction(even, HUMAN, { type: 'move', spaces: 1 }), AI, { type: 'move', spaces: 1 });
+    assert.equal(tie.winner, null);
+    assert.match(tie.log.at(-1), /平手/);
+  });
+
+  it('只有電腦衝線：電腦勝', () => {
+    const race = raceWith({ track: flatTrack, turn: AI });
+    race.teams[AI].position = 18;
+    const done = applyAction(race, AI, { type: 'move', spaces: 3 });
+    assert.equal(done.status, 'finished');
+    assert.equal(done.winner, AI);
   });
 
   it(`${MAX_ROUNDS} 回合後位置領先者獲勝`, () => {

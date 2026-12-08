@@ -1,0 +1,112 @@
+{
+  "desktop-1440": [
+    {
+      "step": "01-menu",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 1440
+    },
+    {
+      "step": "02-tutorial",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 1440
+    },
+    {
+      "step": "03-draft",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 1440
+    },
+    {
+      "step": "04-draft-done",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 1440
+    },
+    {
+      "step": "05-race-start",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 1440
+    },
+    {
+      "step": "06-opponent-turn",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 1440
+    },
+    {
+      "step": "07-result",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 1440
+    },
+    {
+      "step": "actions-to-finish",
+      "actions": 33,
+      "result": "對手獲勝\n\n共 8 回合・您的車隊 第 9 格・對手車隊 第 20 格\n\n再玩一次\n返回選單"
+    },
+    {
+      "step": "08-play-again",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 1440
+    }
+  ],
+  "mobile-390": [
+    {
+      "step": "01-menu",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 390
+    },
+    {
+      "step": "02-tutorial",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 390
+    },
+    {
+      "step": "03-draft",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 390
+    },
+    {
+      "step": "04-draft-done",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 390
+    },
+    {
+      "step": "05-race-start",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 390
+    },
+    {
+      "step": "06-opponent-turn",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 390
+    },
+    {
+      "step": "07-result",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 390
+    },
+    {
+      "step": "actions-to-finish",
+      "actions": 47,
+      "result": "對手獲勝\n\n共 10 回合・您的車隊 第 11 格・對手車隊 第 20 格\n\n再玩一次\n返回選單"
+    },
+    {
+      "step": "08-play-again",
+      "small": [],
+      "overflowX": false,
+      "scrollWidth": 390
+    }
+  ]
+}

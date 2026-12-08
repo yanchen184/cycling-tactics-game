@@ -220,21 +220,35 @@ function applyAbility(next, team, riderId) {
   return `${characterById(riderId).name}使用「${ability.name}」：${parts.join('，')}`;
 }
 
+const totalStamina = (team) => team.riders.reduce((sum, rider) => sum + rider.stamina, 0);
+
+/**
+ * 每回合玩家先走、電腦後走，比賽只在回合結束（電腦走完）時判定，雙方步數相同：
+ * 只有一隊過終點 → 該隊勝；兩隊同回合過終點 → 剩餘體力多者勝，再同則平手。
+ * 第 40 回合結束仍無人過終點 → 位置領先者勝，同格比剩餘體力，再同則平手。
+ */
 function finishIfDone(next) {
-  const finished = next.teams.findIndex((team) => team.position >= TRACK_LENGTH);
-  if (finished >= 0) {
-    next.status = 'finished';
-    next.winner = finished;
-    next.log.push(`${next.teams[finished].name}率先衝過終點！`);
+  if (next.turn === HUMAN) {
+    if (next.teams[HUMAN].position >= TRACK_LENGTH) next.log.push(`${next.teams[HUMAN].name}衝過終點！${next.teams[AI].name}還有本回合最後一步`);
+    return false;
+  }
+  const [human, ai] = next.teams;
+  const humanDone = human.position >= TRACK_LENGTH;
+  const aiDone = ai.position >= TRACK_LENGTH;
+  if (!humanDone && !aiDone && next.round < MAX_ROUNDS) return false;
+  next.status = 'finished';
+  const byStamina = () => {
+    if (totalStamina(human) === totalStamina(ai)) return null;
+    return totalStamina(human) > totalStamina(ai) ? HUMAN : AI;
+  };
+  if (humanDone || aiDone) {
+    next.winner = humanDone && aiDone ? byStamina() : (humanDone ? HUMAN : AI);
+    const reason = humanDone && aiDone ? '兩隊同回合衝線，比剩餘體力' : '率先衝過終點';
+    next.log.push(next.winner === null ? `${reason}：雙方平手` : `${reason}：${next.teams[next.winner].name}獲勝`);
     return true;
   }
-  if (next.turn === HUMAN || next.round < MAX_ROUNDS) return false;
-  const [human, ai] = next.teams;
-  const stamina = (team) => team.riders.reduce((sum, rider) => sum + rider.stamina, 0);
-  next.status = 'finished';
   if (human.position !== ai.position) next.winner = human.position > ai.position ? HUMAN : AI;
-  else if (stamina(human) !== stamina(ai)) next.winner = stamina(human) > stamina(ai) ? HUMAN : AI;
-  else next.winner = null;
+  else next.winner = byStamina();
   next.log.push(`${MAX_ROUNDS} 回合結束，${next.winner === null ? '雙方平手' : `${next.teams[next.winner].name}領先`}`);
   return true;
 }
@@ -266,36 +280,65 @@ export function applyAction(race, team, action) {
   return next;
 }
 
-function scoreAction(race, team, action) {
+/**
+ * 估計車隊還要幾個回合才能到終點（可為小數）：每回合最多前進 MAX_MOVE 格，
+ * 體力不夠的部分要靠休息補（全隊每回合最多補 REST_GAIN × 人數，單人每回合最多補 REST_GAIN）。
+ * 領騎用目前的領騎計算地形減免與逆風；跟騎每格付地形全額的一半。
+ */
+export function turnsToFinish(race, team) {
   const current = race.teams[team];
-  const ability = action.type === 'ability' ? characterById(action.riderId).ability : null;
-  const spaces = action.type === 'move' ? action.spaces : ability?.spaces ?? 0;
-  const cost = spaces ? moveCost(race, team, spaces, ability).reduce((sum, value) => sum + value, 0) : 0;
-  const finishes = spaces > 0 && current.position + spaces >= TRACK_LENGTH;
-  const missing = current.riders.reduce((sum, rider) => sum + rider.max - rider.stamina, 0);
-  let recovered = 0;
-  if (action.type === 'rest') recovered = Math.min(missing, REST_GAIN * TEAM_SIZE);
-  if (ability?.recoverTeam) recovered = Math.min(missing, ability.recoverTeam * TEAM_SIZE);
-  if (ability?.recoverLowest) recovered = Math.min(missing, ability.recoverLowest);
-  const drain = ability?.drainOpponentLeader ? Math.min(race.teams[1 - team].riders[0].stamina, ability.drainOpponentLeader) : 0;
-  return (finishes ? 1000 : 0) + spaces * 4 - cost + recovered * 0.5 + drain;
+  const remaining = TRACK_LENGTH - current.position;
+  if (remaining <= 0) return 0;
+  const leader = characterById(current.riders[0].id);
+  let leaderNeed = 0;
+  let followerNeed = 0;
+  for (const terrain of race.track.slice(current.position)) {
+    const rain = race.weather === 'rain' && (terrain === 'turn' || terrain === 'cobble') ? 1 : 0;
+    const wind = race.weather === 'headwind' && terrain !== 'downhill' && !leader.windproof ? 1 : 0;
+    const base = TERRAINS[terrain].cost + rain;
+    leaderNeed += Math.max(0, base + wind - (leader.leadBonus[terrain] ?? 0));
+    followerNeed += base / 2;
+  }
+  const needs = current.riders.map((_, index) => (index === 0 ? leaderNeed : followerNeed));
+  const shortBy = current.riders.map((rider, index) => Math.max(0, needs[index] - rider.stamina));
+  const teamShort = Math.max(0, needs.reduce((sum, need) => sum + need, 0) - current.riders.reduce((sum, rider) => sum + rider.stamina, 0));
+  const restTurns = Math.max(teamShort / (REST_GAIN * TEAM_SIZE), Math.max(...shortBy) / REST_GAIN);
+  return remaining / MAX_MOVE + restTurns;
+}
+
+/** 行動後的局面分數（從 team 的角度）：先比誰離終點近（回合數），再比剩餘體力。 */
+function scoreState(state, team) {
+  if (state.status === 'finished') {
+    if (state.winner === null) return 0;
+    return state.winner === team ? 1000 : -1000;
+  }
+  const lead = turnsToFinish(state, 1 - team) - turnsToFinish(state, team);
+  const reserve = (totalStamina(state.teams[team]) - totalStamina(state.teams[1 - team])) * 0.01;
+  return lead * 10 + reserve;
 }
 
 /**
- * 電腦的決定（固定、可重現）：
- * 1. 本回合還沒換位，且有隊友體力比領騎多 2 點以上，就把體力最多的隊友換到領先。
- * 2. 否則在合法行動中挑分數最高的；同分取先列出的。
+ * 電腦的決定（固定、可重現）：列出本回合所有走法（可先換位一次，再踩踏、休息或用技能），
+ * 每個走法用 scoreState 打分，取最高；同分取先列出的。回傳該走法的第一步。
  */
 export function chooseAiAction(race) {
   const team = race.turn;
-  const current = race.teams[team];
-  if (!current.swapUsed) {
-    const [leader, ...others] = current.riders;
-    const strongest = others.reduce((best, rider) => (rider.stamina > best.stamina ? rider : best));
-    if (strongest.stamina > leader.stamina + 2) return { type: 'swap', a: leader.id, b: strongest.id };
+  let best = null;
+  const consider = (steps, result) => {
+    const score = scoreState(result, team);
+    if (!best || score > best.score) best = { score, steps };
+  };
+  for (const action of legalActions(race)) {
+    if (action.type !== 'swap') {
+      consider([action], applyAction(race, team, action));
+      continue;
+    }
+    const swapped = applyAction(race, team, action);
+    for (const follow of legalActions(swapped)) {
+      if (follow.type !== 'swap') consider([action, follow], applyAction(swapped, team, follow));
+    }
   }
-  const candidates = legalActions(race).filter((action) => action.type !== 'swap');
-  return candidates.reduce((best, action) => (scoreAction(race, team, action) > scoreAction(race, team, best) ? action : best));
+  return best.steps[0];
 }
 
 /** 電腦走一步；本機模式用它逐步播放，服務端用 runAiTurns 一次走完。 */

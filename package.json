@@ -9,6 +9,7 @@
     "test:server": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test server/test/*.test.js",
     "test:lobby": "cd client && npx playwright test -c e2e/playwright.config.mjs",
     "eject": "cd client && npm run eject",
-    "install-deps": "cd client && npm install"
+    "install-deps": "cd client && npm install",
+    "selfplay": "node scripts/selfplay.mjs --games=200 --out=docs/selfplay-report.json"
   }
 }
