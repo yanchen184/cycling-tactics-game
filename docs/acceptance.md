@@ -83,11 +83,34 @@
 
 ### pixel-match（手機比賽畫面）
 
-目標圖與並排比對：
-- `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\target-mobile-race.png`
-- `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\compare-mobile-race.png`
+目標稿 `docs/pixel-match/targets/mobile-390-race.png`（977px 寬，÷2.505 換算成 390 viewport 的 CSS px）。
+重跑：`cd client && npm run build && npx serve -l 3191 build`，另開終端 `node e2e/pixelmatch.mobile-race.mjs http://localhost:3191/ ../docs/pixel-match`。
+輸出 `docs/pixel-match/compare-mobile-390-race.png`（左目標、右實作）與 `measure-mobile-390-race.json`。
 
-刻意偏離目標圖的地方：chip 與按鈕維持 44px（目標圖較矮）；換位按鈕保留車手名；天氣用 emoji 圖示；賽道地形以實際隨機賽道為準。
+容差：字級 ≤2px、尺寸與間距 ≤4px。單位 CSS px。
+
+| 區塊 | 項目 | 目標 | 實作 | 差 | 判定 |
+|---|---|---|---|---|---|
+| 狀態 chip | top | 8.8 | 8 | -0.8 | ✅ |
+| 狀態 chip | 高 | 26.3 | 44 | +17.7 | 刻意偏離：44px 觸控目標 |
+| 賽道卡 | left／寬 | 6／378.4 | 6／378 | 0／-0.4 | ✅ |
+| 賽道卡 | top | 51.1 | 68 | +16.9 | chip 加高的連帶位移 |
+| 賽道卡 | 高 | 146.9 | 144 | -2.9 | ✅ |
+| 賽道格 | 寬／高／間距 | 47.5／40.3／3.6 | 48.3／40／4 | +0.8／-0.3／+0.4 | ✅ |
+| 車隊卡 | top | 207.6 | 222 | +14.4 | chip 加高的連帶位移 |
+| 車隊卡 | 寬／高／間距 | 184／94.6／9.6 | 185／97.8／8 | +1／+3.2／-1.6 | ✅ |
+| 行動區 | top | 313 | 329.8 | +16.8 | chip 加高的連帶位移 |
+| 行動區 | 高 | 280.6 | 337.9 | +57.3 | 刻意偏離：四列按鈕各維持 44px |
+| 前進按鈕 | 寬／間距 | 176.4／7.6 | 175／8 | -1.4／+0.4 | ✅ |
+| 前進按鈕 | 高 | 30.3 | 44 | +13.7 | 刻意偏離：44px 觸控目標 |
+| 技能按鈕 | 高 | 39.1 | 45 | +5.9 | 刻意偏離：44px 觸控目標 |
+| 換位按鈕 | 高 | 29.1 | 45 | +15.9 | 刻意偏離：44px 觸控目標，且保留車手名 |
+| 比賽紀錄 | top | 603.2 | 677.7 | +74.5 | 上方 44px 觸控目標累積 |
+| 比賽紀錄 | 高 | 31.5 | 44 | +12.5 | 刻意偏離：44px 觸控目標 |
+| 字級 | 格號／車隊標題／車手名／行動標題／前進按鈕 | 13.6／16／12.8／19.2／16 | 13.6／16／12.8／19.2／16 | 0 | ✅ |
+| 版面 | 橫向捲動 | 無 | 無 | — | ✅ |
+
+其他刻意偏離：地形照實際隨機賽道（目標稿沒有下坡）；天氣用 emoji；行動說明維持 12px（目標約 10px）；終點格只寫「終點」不加格號；帶隊車手名加粗。
 
 ### 截圖
 

@@ -1,0 +1,194 @@
+{
+  "rows": [
+    {
+      "block": "chipRow",
+      "field": "top",
+      "target": 8.8,
+      "actual": 8,
+      "diff": -0.8
+    },
+    {
+      "block": "chipRow",
+      "field": "height",
+      "target": 26.3,
+      "actual": 44,
+      "diff": 17.7
+    },
+    {
+      "block": "trackCard",
+      "field": "left",
+      "target": 6,
+      "actual": 6,
+      "diff": 0
+    },
+    {
+      "block": "trackCard",
+      "field": "top",
+      "target": 51.1,
+      "actual": 68,
+      "diff": 16.9
+    },
+    {
+      "block": "trackCard",
+      "field": "width",
+      "target": 378.4,
+      "actual": 378,
+      "diff": -0.4
+    },
+    {
+      "block": "trackCard",
+      "field": "height",
+      "target": 146.9,
+      "actual": 144,
+      "diff": -2.9
+    },
+    {
+      "block": "trackSquare",
+      "field": "width",
+      "target": 47.5,
+      "actual": 48.3,
+      "diff": 0.8
+    },
+    {
+      "block": "trackSquare",
+      "field": "height",
+      "target": 40.3,
+      "actual": 40,
+      "diff": -0.3
+    },
+    {
+      "block": "trackSquare",
+      "field": "gap",
+      "target": 3.6,
+      "actual": 4,
+      "diff": 0.4
+    },
+    {
+      "block": "teamCard",
+      "field": "top",
+      "target": 207.6,
+      "actual": 222,
+      "diff": 14.4
+    },
+    {
+      "block": "teamCard",
+      "field": "width",
+      "target": 184,
+      "actual": 185,
+      "diff": 1
+    },
+    {
+      "block": "teamCard",
+      "field": "height",
+      "target": 94.6,
+      "actual": 97.8,
+      "diff": 3.2
+    },
+    {
+      "block": "teamCard",
+      "field": "gap",
+      "target": 9.6,
+      "actual": 8,
+      "diff": -1.6
+    },
+    {
+      "block": "actionPanel",
+      "field": "top",
+      "target": 313,
+      "actual": 329.8,
+      "diff": 16.8
+    },
+    {
+      "block": "actionPanel",
+      "field": "height",
+      "target": 280.6,
+      "actual": 337.9,
+      "diff": 57.3
+    },
+    {
+      "block": "moveButton",
+      "field": "width",
+      "target": 176.4,
+      "actual": 175,
+      "diff": -1.4
+    },
+    {
+      "block": "moveButton",
+      "field": "height",
+      "target": 30.3,
+      "actual": 44,
+      "diff": 13.7
+    },
+    {
+      "block": "moveButton",
+      "field": "gap",
+      "target": 7.6,
+      "actual": 8,
+      "diff": 0.4
+    },
+    {
+      "block": "skillButton",
+      "field": "height",
+      "target": 39.1,
+      "actual": 45,
+      "diff": 5.9
+    },
+    {
+      "block": "swapButton",
+      "field": "height",
+      "target": 29.1,
+      "actual": 45,
+      "diff": 15.9
+    },
+    {
+      "block": "gameLog",
+      "field": "top",
+      "target": 603.2,
+      "actual": 677.7,
+      "diff": 74.5
+    },
+    {
+      "block": "gameLog",
+      "field": "height",
+      "target": 31.5,
+      "actual": 44,
+      "diff": 12.5
+    },
+    {
+      "block": "font",
+      "field": "squareNumber",
+      "target": 13.6,
+      "actual": 13.6,
+      "diff": 0
+    },
+    {
+      "block": "font",
+      "field": "teamTitle",
+      "target": 16,
+      "actual": 16,
+      "diff": 0
+    },
+    {
+      "block": "font",
+      "field": "cyclistName",
+      "target": 12.8,
+      "actual": 12.8,
+      "diff": 0
+    },
+    {
+      "block": "font",
+      "field": "actionTitle",
+      "target": 19.2,
+      "actual": 19.2,
+      "diff": 0
+    },
+    {
+      "block": "font",
+      "field": "moveButton",
+      "target": 16,
+      "actual": 16,
+      "diff": 0
+    }
+  ],
+  "overflowX": false
+}
