@@ -86,6 +86,10 @@
 - **WHEN** 按「登出」
 - **THEN** 大廳工作階段為空，取票回 401，畫面只剩登入按鈕
 
+#### Scenario: 回遊戲大廳（LOBBY-7）
+- **WHEN** 大廳模式比賽進行中或結束
+- **THEN** 頂部離開按鈕與結果區出口都寫「回遊戲大廳」，按下導向大廳網址（`client/src/lobby/LobbyGame.js:32-40`）
+
 #### Scenario: 重新登入（E2E 步驟 9）
 - **WHEN** 以同一帳號再登入
 - **THEN** 戰績與上一場結果仍在
@@ -98,7 +102,7 @@
 
 | 條件 | 證據 | 狀態 |
 |---|---|---|
-| LOBBY-1～6 | `client/src/__tests__/lobbyMode.test.js` | 通過 |
+| LOBBY-1～7 | `client/src/__tests__/lobbyMode.test.js` | 通過 |
 | ENTRY-2 | `client/src/__tests__/gameShellMode.test.js` | 通過 |
 | API 與票證 | `server/test/api.test.js`、`server/test/lobbyTicket.test.js` | 通過 |
 | E2E 步驟 1–11 | `client/e2e/roundtrip.ui.mjs`，截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/` | 通過（Chromium） |

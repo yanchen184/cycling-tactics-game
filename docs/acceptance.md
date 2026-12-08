@@ -101,3 +101,33 @@
 | 大廳結果 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\lobby-sso\09-race-result.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\lobby-sso\20-mobile-race.png` |
 
 大廳 e2e 會在 `LOBBY_DIR`（預設 `C:/Users/user/workspace/game-lobby`）起 wrangler dev，結果取決於那個 checkout 的狀態；本輪用 game-lobby main（71aa9d3）的獨立 worktree 跑。
+
+## 正式環境結果
+
+2026-12-08，PR #5 合併為 main `b7cc8da`，部署 run 48013009936 成功。
+
+| 檢查 | 結果 |
+|---|---|
+| `curl https://cycling.yanchen.app/version.txt` | 200，`b7cc8daf6e3d5a48d484fa78b596d45b6d207359`（等於 origin/main） |
+| `curl https://cycling.yanchen.app/api/me`（不帶票證） | 401 `{"error":"缺少大廳票證"}` |
+| `curl https://game.yanchen.app` | 200 |
+| `curl https://cycling.yanchen.app/` | 200 |
+
+`client/e2e/production.acceptance.mjs --entry=direct --account=login`，用一個既有大廳帳號：
+
+| 視窗 | 登入後回到 | 回合 | 結果 | 場數 | 登出後 session |
+|---|---|---|---|---|---|
+| 1440 | https://cycling.yanchen.app/ | 9 | 對手獲勝 | 2 → 3 | 無使用者 |
+| 390 | https://cycling.yanchen.app/ | 12 | 對手獲勝 | 3 → 4 | 無使用者 |
+
+截圖中的 email、名稱欄位與大廳玩家名以灰色色塊遮蓋；JSON 只記錄名稱有顯示、與帳號一致，不記錄名稱與 email。
+
+| 步驟 | 1440 | 390 |
+|---|---|---|
+| 未登入 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-01-game-signed-out.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-01-game-signed-out.png` |
+| 大廳登入 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-02-lobby-login.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-02-lobby-login.png` |
+| 已登入 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-03-signed-in.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-03-signed-in.png` |
+| 選角完成 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-04-draft-done.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-04-draft-done.png` |
+| 比賽中 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-06-race-in-progress.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-06-race-in-progress.png` |
+| 結果 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-07-race-result.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-07-race-result.png` |
+| 登出 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-08-logged-out.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-08-logged-out.png` |

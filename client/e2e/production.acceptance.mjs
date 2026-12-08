@@ -31,10 +31,13 @@ const prefix = `${entry}-${viewportName}`;
 const evidence = { entry, viewport: viewportName, account: accountMode, steps: {} };
 mkdirSync(SHOT_DIR, { recursive: true });
 
+/** 帳號欄位（名稱、email、大廳玩家名）在截圖中以色塊遮蓋。 */
+const IDENTITY_SELECTORS = 'input[name=name], input[name=email], [data-testid=lobby-player-name]';
+
 async function shot(page, name) {
   await page.waitForTimeout(400);
   const path = `${SHOT_DIR}/${prefix}-${name}.png`;
-  await page.screenshot({ path, fullPage: true });
+  await page.screenshot({ path, fullPage: true, mask: [page.locator(IDENTITY_SELECTORS)], maskColor: '#9aa3ad' });
   evidence.steps[name] = { ...(evidence.steps[name] ?? {}), screenshot: path };
 }
 
@@ -149,7 +152,8 @@ async function main() {
     await expect(page.getByTestId('lobby-player-name')).toHaveValue(process.env.PROD_NAME ?? /.+/);
     await expect(page.getByTestId('lobby-player-name')).toHaveAttribute('readonly', '');
     const statsBefore = parseStats(await page.getByTestId('lobby-stats').innerText().then((t) => t.replace(/\s+/g, '')));
-    evidence.steps.identity = { playerName: await page.getByTestId('lobby-player-name').inputValue(), statsBefore };
+    const shownName = await page.getByTestId('lobby-player-name').inputValue();
+    evidence.steps.identity = { playerNameShown: shownName.length > 0, playerNameMatchesAccount: !process.env.PROD_NAME || shownName === process.env.PROD_NAME, statsBefore };
     // 帳號上一場已結束時，畫面先顯示那場的結果（存在服務端），按「再玩一次」回到選角
     await expect(page.getByRole('heading', { name: '選擇角色' }).or(page.getByTestId('play-again'))).toBeVisible();
     if (await page.getByTestId('play-again').isVisible()) {
@@ -214,7 +218,7 @@ async function main() {
     evidence.result = 'fail';
     evidence.error = String(error?.stack ?? error);
     evidence.consoleErrors = consoleErrors;
-    for (const p of context.pages()) await p.screenshot({ path: `${SHOT_DIR}/${prefix}-zz-failure-${context.pages().indexOf(p)}.png`, fullPage: true }).catch(() => {});
+    for (const p of context.pages()) await p.screenshot({ path: `${SHOT_DIR}/${prefix}-zz-failure-${context.pages().indexOf(p)}.png`, fullPage: true, mask: [p.locator(IDENTITY_SELECTORS)], maskColor: '#9aa3ad' }).catch(() => {});
     process.exitCode = 1;
   } finally {
     writeFileSync(`${SHOT_DIR}/${prefix}.json`, `${JSON.stringify(evidence, null, 2)}\n`);
