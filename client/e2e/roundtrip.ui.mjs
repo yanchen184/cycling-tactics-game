@@ -2,13 +2,14 @@
  * 大廳帳號端對端實測：game-lobby Worker（LOBBY_DIR，wrangler dev 本機儲存）＋本機服務端（server/dev/localServer.mjs）＋實際遊戲頁。
  * 截圖與 roundtrip.json 寫到 SCREENSHOT_DIR。
  */
+import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { API_ORIGIN, GAME_BASE, LOBBY_DIR, LOBBY_ORIGIN, SCREENSHOT_DIR } from '../../tests/lobby/lobbyTarget.mjs';
 
 const RUN = Date.now().toString(36);
-const PASSWORD = 'cycling-lobby-2026';
+const PASSWORD = process.env.LOBBY_TEST_PASSWORD ?? `Test-${randomUUID()}`;
 const AUD = 'cycling-tactics';
 const RACES_PATH = '/api/races';
 const ACTIONS_PATH = '/api/races/current/actions';
