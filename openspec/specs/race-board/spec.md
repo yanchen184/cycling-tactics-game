@@ -2,12 +2,12 @@
 
 ## Purpose
 
-比賽畫面與比賽規則。程式基準為本分支（基線 `9d6948b`）。基線的缺口 BOARD-G1～G3 與「沒有比賽規則」已修正。比賽數值是推定規則，見 `docs/game-rules.md`。
+比賽畫面與比賽規則。程式基準為 main `b7cc8da`。比賽數值是推定規則，見 `docs/game-rules.md`。
 
 ## Requirements
 
 ### Requirement: 賽道與車隊
-開賽後畫面 SHALL 顯示 20 格賽道、天氣、回合、雙方車隊與各車手體力，隊伍標記跟著位置移動。
+開賽後畫面 SHALL 顯示 20 格賽道、雙方車隊與各車手體力，隊伍標記跟著位置移動。頂部 SHALL 以獨立 chip 顯示「第 N/40 回合」、天氣（圖示＋名稱）、輪到誰，比賽中且外層有給出口時顯示離開按鈕（`client/src/components/GameBoard.js:194-205`）。
 
 #### Scenario: 開賽（RACE-1）
 - **WHEN** 選 1、2、3 號後開賽
@@ -44,12 +44,35 @@
 - **WHEN** 行動被規則拒絕
 - **THEN** 原因顯示在畫面上
 
+#### Scenario: 玩家已過線（BOARD-8）
+- **WHEN** 玩家到第 20 格、輪到電腦本回合最後一步
+- **THEN** 顯示「你已過線，對手最後一步…」（`GameBoard.js:180-185`）
+
+#### Scenario: 出口文字（BOARD-9）
+- **WHEN** 比賽結束，外層給 `exitLabel="回遊戲大廳"`
+- **THEN** 結果區出口按鈕顯示「回遊戲大廳」；本機模式預設「返回選單」
+
+### Requirement: 觸控與手機版面
+可點元素 SHALL 至少 44×44px；390px 寬時頁面 SHALL 沒有水平捲動。
+
+#### Scenario: 走查（UIUX 走查腳本）
+- **WHEN** 執行 `client/e2e/uiux.walkthrough.mjs`，1440 與 390 各從選單打完一場
+- **THEN** 每步 `report.json` 的小於 44px 清單為空、`overflowX` 為 false（截圖 `docs/screenshots/uiux/`）
+
 ### Requirement: 比賽規則
-規則 SHALL 計算破風（領騎全額、跟騎減半）、地形、天氣、技能、換位與勝負，且同一個種子產生同一條賽道。
+規則 SHALL 計算破風（領騎全額、跟騎減半）、地形、天氣、技能、換位與勝負，且同一個種子產生同一條賽道。勝負 SHALL 在電腦走完該回合後判定：只有一隊過線該隊勝，兩隊同回合過線比全隊剩餘體力，再同平手（`client/src/game/rules.js:227-246`）。電腦 SHALL 以「估計還要幾回合到終點」比較雙方來挑行動（`rules.js:284`、`client/src/game/bots.js`）。
 
 #### Scenario: 規則逐條（程式測試）
 - **WHEN** 執行 `server/test/rules.test.js`
-- **THEN** 18 項通過，包含先到終點立即獲勝、40 回合後位置領先者勝
+- **THEN** 20 項通過，包含同回合衝線比剩餘體力、40 回合後位置領先者勝
+
+#### Scenario: 規則矩陣（程式測試）
+- **WHEN** 執行 `server/test/rulesMatrix.test.js`
+- **THEN** 地形 × 天氣 × 領騎的體力、7 名車手技能、休息、換位、回合上限、決定性與不變式全部通過
+
+#### Scenario: 自對打指標（程式測試）
+- **WHEN** 執行 `server/test/balance.test.js`
+- **THEN** 電腦對隨機勝率 > 70%、先手勝率 50±15%、比賽長度中位數 8–12 回合、行動熵 ≥ 2.5 bits；報告 `docs/selfplay-report.json` 由 `scripts/selfplay.mjs` 產生
 
 #### Scenario: 本機打完整場（RACE-2）
 - **WHEN** 玩家一路點按鈕
@@ -59,10 +82,11 @@
 
 | 條件 | 證據 | 狀態 |
 |---|---|---|
-| BOARD-1～7 | `client/src/__tests__/raceBoard.test.js` | 通過 |
+| BOARD-1～9 | `client/src/__tests__/raceBoard.test.js`（9 項） | 通過 |
+| 44px、無水平捲動 | `client/e2e/uiux.walkthrough.mjs`，`docs/screenshots/uiux/report.json` | 通過（Chromium 1440／390） |
 | RACE-1、RACE-2 | `client/src/__tests__/playerFlow.test.js` | 通過 |
-| 規則 | `server/test/rules.test.js` | 通過 |
+| 規則 | `server/test/rules.test.js`、`rulesMatrix.test.js`、`balance.test.js` | 通過 |
 | 大廳模式整場 | `client/e2e/roundtrip.ui.mjs` 步驟 6，截圖 08、09 | 通過（Chromium） |
 
-- 數值平衡沒有經過真人試玩。
+- 數值平衡只有自對打指標，沒有經過真人試玩。
 - 本機模式的整場只在 jsdom 測試；實際瀏覽器跑的是大廳模式。

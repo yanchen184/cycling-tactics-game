@@ -61,7 +61,7 @@
 | npm ci、建置 | 2026-12-07，Node 24.11.1；CI 用 Node 22 | 通過 |
 | 子路徑 | 本機靜態伺服器與 Chromium | 通過 |
 | PR 檢查 | `.github/workflows/ci.yml` | 見 PR 的 checks |
-| 正式網址可玩 | `client/e2e/production.acceptance.mjs`，2026-12-08 四次（direct／card × 1440／390），JSON 在 `docs/screenshots/prod/` | 通過（Chromium） |
+| 正式網址可玩 | `client/e2e/production.acceptance.mjs`，2026-12-08 四次（direct／card × 1440／390），JSON 在 `docs/screenshots/prod/`；合併 main `b7cc8da`（部署 run 48013009936）後再跑 direct × 1440／390，用既有帳號，截圖遮蓋帳號欄位，在 `docs/screenshots/prod-polish/` | 通過（Chromium） |
 
 - 正式環境只跑正常流程；錯票與跨帳號存取見 lobby-account 規格。
 - 測試帳號「風馳驗收」留在正式大廳（大廳沒有刪除帳號的 API）。

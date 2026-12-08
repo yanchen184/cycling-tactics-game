@@ -1,0 +1,88 @@
+{
+  "entry": "direct",
+  "viewport": "mobile",
+  "account": "login",
+  "steps": {
+    "01-game-signed-out": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-mobile-01-game-signed-out.png"
+    },
+    "loginPage": {
+      "url": "https://game.yanchen.app/login?return=https%3A%2F%2Fcycling.yanchen.app%2F"
+    },
+    "02-lobby-login": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-mobile-02-lobby-login.png"
+    },
+    "returnedTo": {
+      "url": "https://cycling.yanchen.app/"
+    },
+    "identity": {
+      "playerNameShown": true,
+      "playerNameMatchesAccount": true,
+      "statsBefore": {
+        "races": 3,
+        "finished": 3,
+        "wins": 0,
+        "bestTurns": null
+      }
+    },
+    "previousRaceShown": "對手獲勝 共 9 回合・您的車隊 第 9 格・對手車隊 第 20 格 再玩一次 回遊戲大廳",
+    "03-signed-in-previous-result": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-mobile-03-signed-in-previous-result.png"
+    },
+    "03-signed-in": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-mobile-03-signed-in.png"
+    },
+    "04-draft-done": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-mobile-04-draft-done.png"
+    },
+    "05-race-started": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-mobile-05-race-started.png"
+    },
+    "06-race-in-progress": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-mobile-06-race-in-progress.png"
+    },
+    "07-race-result": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-mobile-07-race-result.png"
+    },
+    "race": {
+      "raceId": "faf596f0-b289-4e2b-b6e8-f7bfc4bf1353",
+      "picks": [
+        1,
+        2,
+        3
+      ],
+      "rounds": 12,
+      "outcome": "對手獲勝",
+      "tally": {
+        "steps": 12,
+        "byAction": {
+          "move-3": 1,
+          "move-1": 4,
+          "rest": 5,
+          "move-2": 2
+        }
+      },
+      "positions": [
+        11,
+        20
+      ],
+      "statsAfter": {
+        "races": 4,
+        "finished": 4,
+        "wins": 0,
+        "bestTurns": null
+      }
+    },
+    "reloadKeepsStats": true,
+    "08-logged-out": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-mobile-08-logged-out.png"
+    },
+    "logout": {
+      "session": {
+        "user": null
+      }
+    }
+  },
+  "consoleErrors": [],
+  "result": "pass"
+}
