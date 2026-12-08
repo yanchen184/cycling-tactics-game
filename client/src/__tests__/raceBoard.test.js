@@ -16,7 +16,7 @@ const renderBoard = (race, props = {}) => {
 describe('比賽畫面', () => {
   test('[BOARD-1] 踩踏按鈕顯示體力並送出前進格數', () => {
     const onAction = renderBoard(flatRace());
-    expect(screen.getByTestId('action-move-2')).toHaveTextContent('前進 2 格（耗 4）');
+    expect(screen.getByTestId('action-move-2')).toHaveTextContent('前進 2 格・耗 4');
     fireEvent.click(screen.getByTestId('action-move-2'));
     expect(onAction).toHaveBeenCalledWith({ type: 'move', spaces: 2 });
   });

@@ -1,7 +1,7 @@
 {
-  "run": "mxdg2f1j",
+  "run": "mxee25vt",
   "lobby": "http://localhost:8801",
-  "lobbyCommit": "ad2d1fa",
+  "lobbyCommit": "71aa9d3",
   "api": "http://localhost:8798",
   "checks": {
     "returnTarget": {
@@ -14,9 +14,9 @@
       "playerName": "阿明"
     },
     "reloadKeepsRace": {
-      "raceId": "45822d29-8b74-4d65-a9ba-d2d92b809254",
+      "raceId": "6eefdda9-70e3-425d-a6a7-ca2d01f13fc7",
       "round": 2,
-      "weather": "sunny",
+      "weather": "rain",
       "positions": [
         0,
         3
@@ -75,26 +75,26 @@
         }
       },
       "nameFromRequestIgnored": {
-        "id": "ed99c82f-a2c0-46d8-9439-745c3822cc15",
+        "id": "90a044f8-bc5e-4163-afc3-84ecddbed0b0",
         "name": "小美"
       },
-      "otherAccountRaceId": "d4c586ab-c6ee-4a1e-90ce-d14df5669151",
+      "otherAccountRaceId": "837e002f-c45a-4f3e-ab75-07f1d347be7b",
       "ownerRaceUnchanged": true
     },
     "fullRace": {
-      "raceId": "45822d29-8b74-4d65-a9ba-d2d92b809254",
+      "raceId": "6eefdda9-70e3-425d-a6a7-ca2d01f13fc7",
       "tally": {
         "steps": 10,
         "byAction": {
-          "move-3": 6,
-          "move-1": 1,
-          "rest": 3
+          "move-3": 5,
+          "rest": 4,
+          "move-2": 1
         }
       },
       "rounds": 11,
       "winner": "對手獲勝",
       "positions": [
-        19,
+        17,
         20
       ],
       "stats": {
@@ -149,7 +149,7 @@
       }
     },
     "replay": {
-      "jti": "8254ac13-f9ed-4ff8-93b0-0bcf034b0838",
+      "jti": "02c5c99b-146f-4833-aaed-0c9afa18bbe1",
       "firstUse": 200,
       "replay": {
         "status": 401,
@@ -175,7 +175,7 @@
         "wins": 0,
         "bestTurns": null
       },
-      "raceId": "45822d29-8b74-4d65-a9ba-d2d92b809254"
+      "raceId": "6eefdda9-70e3-425d-a6a7-ca2d01f13fc7"
     },
     "localModeAfter": true,
     "mobile": {

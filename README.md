@@ -4,6 +4,10 @@
 
 [![Deploy to cycling.yanchen.app](https://github.com/yanchen184/cycling-tactics-game/actions/workflows/deploy.yml/badge.svg)](https://github.com/yanchen184/cycling-tactics-game/actions/workflows/deploy.yml)
 
+| 桌機 1440 | 手機 390 |
+|---|---|
+| ![比賽畫面（桌機）](docs/screenshots/uiux/desktop-1440-05-race-start.png) | ![比賽畫面（手機）](docs/screenshots/uiux/mobile-390-05-race-start.png) |
+
 ## 專案概述
 
 「風馳電掣」是一款回合制的腳踏車戰略遊戲，基於破風戰術和團隊配合。玩家需要組建三人單車隊伍，並透過巧妙的破風策略和角色輪換來擊敗對手。

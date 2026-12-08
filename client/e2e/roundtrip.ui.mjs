@@ -197,12 +197,12 @@ test('LOBBY-UI 風馳電掣大廳帳號：登入、身分、完整一場、錯�
   expect(firstAction.request).toEqual({ raceId, action: { type: 'rest' } });
   expect(firstAction.body.race.turn).toBe(HUMAN);
   expect(firstAction.body.race.round).toBe(2);
-  await expect(page.getByTestId('round')).toHaveText('第 2 / 40 回合');
+  await expect(page.getByTestId('round')).toHaveText('第 2/40 回合');
   const before = await me(page);
   await page.reload();
   await expect(account(page)).toHaveAttribute('data-status', 'signed-in');
   await expect(page.getByTestId('game-board')).toBeVisible();
-  await expect(page.getByTestId('round')).toHaveText('第 2 / 40 回合');
+  await expect(page.getByTestId('round')).toHaveText('第 2/40 回合');
   const afterReload = await me(page);
   expect(afterReload.race).toEqual(before.race);
   checks.reloadKeepsRace = {

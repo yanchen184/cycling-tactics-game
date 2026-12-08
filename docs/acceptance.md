@@ -55,3 +55,49 @@
 ## 4. 正式環境
 
 見本檔末「正式環境結果」一節。
+
+## UIUX 結果
+
+走查腳本：`client/e2e/uiux.walkthrough.mjs`（本機模式，選單 → 教學 → 選角 → 比賽 → 結果 → 再玩一次），輸出 `docs/screenshots/uiux/report.json`。
+大廳登入流程（登入 → 開賽 → 結果 → 再玩一次／回遊戲大廳）由 `npm run test:lobby` 驗，截圖在 `docs/screenshots/lobby-sso/`。
+
+| 條件 | 1440 | 390 |
+|---|---|---|
+| 小於 44px 的可點元素（8 個步驟） | 0 | 0 |
+| 水平溢出 | 無 | 無 |
+| 打完一場並出現結果 | ✅（8 回合） | ✅（10 回合） |
+| 再玩一次回到選角 | ✅ | ✅ |
+| 大廳 e2e（`npm run test:lobby`） | 1/1 通過 | 同一支含 390 截圖 |
+
+### 本輪修正
+
+| 問題 | 修法 |
+|---|---|
+| 手機狀態列字擠在一起 | 回合、天氣、輪到誰、離開改成獨立 chip，天氣加圖示 |
+| 手機行動區要捲 1290px | 移動與休息合併成一個 2 欄 grid，技能與換位各一列三格 |
+| 按鈕文字斷三行 | 「前進 N 格・耗 X」單行，技能／換位按鈕上下兩行（車手名＋技能或位置） |
+| 桌機比賽區寬度隨內容跳動 | 外層 `.app-mode` 置中，`.game-board` 最寬 960px |
+| 結果按鈕靠左 | 置中 |
+| 選角卡頭像沒對齊 | 卡片改直向 flex、內容靠上 |
+| 觸控目標不足 | 按鈕與 chip 最小 44px |
+
+### pixel-match（手機比賽畫面）
+
+目標圖與並排比對：
+- `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\target-mobile-race.png`
+- `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\compare-mobile-race.png`
+
+刻意偏離目標圖的地方：chip 與按鈕維持 44px（目標圖較矮）；換位按鈕保留車手名；天氣用 emoji 圖示；賽道地形以實際隨機賽道為準。
+
+### 截圖
+
+| 步驟 | 1440 | 390 |
+|---|---|---|
+| 選單 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-01-menu.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-01-menu.png` |
+| 教學 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-02-tutorial.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-02-tutorial.png` |
+| 選角 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-04-draft-done.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-04-draft-done.png` |
+| 開賽 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-05-race-start.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-05-race-start.png` |
+| 結果 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-07-result.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-07-result.png` |
+| 大廳結果 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\lobby-sso\09-race-result.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\lobby-sso\20-mobile-race.png` |
+
+大廳 e2e 會在 `LOBBY_DIR`（預設 `C:/Users/user/workspace/game-lobby`）起 wrangler dev，結果取決於那個 checkout 的狀態；本輪用 game-lobby main（71aa9d3）的獨立 worktree 跑。

@@ -8,6 +8,13 @@
   padding-bottom: var(--spacing-large);
 }
 
+.app-mode {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .app-toolbar {
   width: 100%;
   max-width: 1400px;
@@ -101,6 +108,9 @@
 }
 
 .character-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   background-color: var(--card-background);
   border-radius: var(--border-radius);
   padding: var(--spacing-medium);
@@ -150,142 +160,170 @@
 .game-board {
   display: flex;
   flex-direction: column;
+  gap: 12px;
   width: 100%;
-  max-width: 1400px;
+  max-width: 960px;
   padding: var(--spacing-medium);
 }
 
 .game-header {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  margin-bottom: var(--spacing-medium);
+  gap: 8px;
 }
+.header-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 10px;
+  background: #e9edf2;
+  color: var(--text-color);
+  font: inherit;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.header-chip.weather-sunny { background: #fff6d6; }
+.header-chip.weather-rain { background: #e3f0ff; }
+.header-chip.weather-headwind { background: #eceff1; }
+.header-chip.turn { background: #f6e0de; color: #8a2b22; }
+.header-chip.turn.mine { flex: 1; background: var(--primary-color); color: #fff; font-size: 1.15rem; }
+.header-chip.leave { margin-left: auto; cursor: pointer; min-width: 44px; touch-action: manipulation; }
+.header-chip.leave:hover { background: #dde2e8; }
 
 .track-display {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
   gap: 6px;
   background-color: var(--card-background);
-  margin-bottom: var(--spacing-medium);
-  border-radius: var(--border-radius);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  padding: var(--spacing-medium);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  padding: 8px;
+}
+.track-square {
   position: relative;
-}
-
-.player-formation {
+  min-height: 56px;
+  padding: 4px 2px;
+  border-radius: 8px;
+  background: #eef1f5;
+  font-size: 0.8rem;
   display: flex;
-  gap: var(--spacing-medium);
-  align-items: flex-end;
-  margin-bottom: var(--spacing-medium);
-}
-
-.cyclist-card {
-  background-color: var(--card-background);
-  border-radius: var(--border-radius);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  padding: var(--spacing-medium);
-  width: 200px;
-  transition: all 0.2s ease;
-}
-
-.cyclist-card.active {
-  box-shadow: 0 0 0 2px var(--primary-color);
-}
-
-.cyclist-avatar {
-  width: 100%;
-  height: 100px;
-  background-color: #e0e0e0;
-  margin-bottom: var(--spacing-small);
-  border-radius: var(--border-radius);
-  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2px;
+  text-align: center;
 }
+.track-square.start { background: #dff3e0; font-weight: bold; flex-direction: row; flex-wrap: wrap; }
+.terrain-uphill { background: #ffe9c9; }
+.terrain-steep { background: #ffc98f; }
+.terrain-downhill { background: #dcecff; }
+.terrain-turn { background: #ecdcff; }
+.terrain-cobble { background: #dfe3e8; }
+.square-number { font-weight: bold; font-size: 1rem; line-height: 1.1; }
+.square-terrain { line-height: 1.1; }
+.team-marker { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-weight: bold; font-size: 0.75rem; }
+.team-marker.team-0 { background: var(--primary-color); }
+.team-marker.team-1 { background: var(--error-color); }
 
-.stamina-bar {
-  height: 8px;
-  background-color: #e0e0e0;
-  border-radius: 4px;
-  margin-top: var(--spacing-small);
-  overflow: hidden;
+.formations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.player-formation {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--card-background);
+  border-radius: 12px;
+  border-left: 4px solid var(--primary-color);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  padding: 10px 12px;
 }
-
-.stamina-fill {
-  height: 100%;
-  background-color: var(--primary-color);
-  transition: width 0.3s ease;
-}
+.player-formation.team-1 { border-left-color: var(--error-color); }
+.player-formation h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 2px; font-size: 1.05rem; color: #2e7d32; }
+.player-formation.team-1 h3 { color: #c62828; }
+.team-position { font-size: 0.85rem; color: var(--text-light); font-weight: normal; }
+.cyclist-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; font-size: 0.85rem; }
+.cyclist-card.active .cyclist-name { font-weight: bold; }
+.cyclist-name { white-space: nowrap; }
+.cyclist-stamina { color: var(--text-light); font-variant-numeric: tabular-nums; }
+.stamina-bar { height: 8px; background-color: #e5e8ec; border-radius: 4px; overflow: hidden; }
+.stamina-fill { height: 100%; background-color: var(--primary-color); transition: width 0.3s ease; }
+.team-1 .stamina-fill { background-color: var(--error-color); }
 
 .action-panel {
   background-color: var(--card-background);
-  border-radius: var(--border-radius);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  padding: var(--spacing-medium);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  padding: 12px;
 }
-
-.action-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-small);
-  margin-top: var(--spacing-small);
-}
-
+.action-panel h3 { margin: 0 0 6px; font-size: 1.15rem; }
+.action-group { margin-bottom: 8px; }
+.action-label { display: block; font-size: 0.85rem; font-weight: bold; color: var(--text-color); border-left: 3px solid var(--primary-color); padding-left: 6px; }
+.action-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.action-buttons.move-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.action-buttons.triple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .action-button {
   flex: 1;
-  padding: 8px 12px;
-  border-radius: var(--border-radius);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  border-radius: 8px;
   border: none;
   cursor: pointer;
-  background-color: #f0f0f0;
+  background-color: #eceff3;
+  color: var(--text-color);
+  font: inherit;
+  white-space: nowrap;
   transition: background-color 0.2s ease;
 }
-
-.action-button:hover {
-  background-color: #e0e0e0;
-}
-
-.action-button.primary {
-  background-color: var(--primary-color);
-  color: white;
-}
+.action-button small { font-size: 0.72rem; color: var(--text-light); line-height: 1.2; }
+.action-button strong { line-height: 1.2; }
+.action-button:hover { background-color: #e0e4e9; }
+.action-button.primary { background-color: var(--primary-color); color: white; font-weight: bold; }
+.action-button.primary:hover { background-color: #43a047; }
+.action-button.selected { outline: 2px solid var(--secondary-color); }
+.action-note { margin: 4px 0 0; font-size: 0.75rem; color: var(--text-light); }
 
 .game-log {
   background-color: var(--card-background);
-  border-radius: var(--border-radius);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  padding: var(--spacing-medium);
-  margin-top: var(--spacing-medium);
-  height: 150px;
-  overflow-y: auto;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  padding: 0 12px;
 }
+.game-log summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-weight: bold; cursor: pointer; list-style: none; }
+.game-log summary::-webkit-details-marker { display: none; }
+.game-log summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--text-light); border-bottom: 2px solid var(--text-light); transform: rotate(45deg); margin-right: 4px; }
+.game-log[open] summary::after { transform: rotate(-135deg); }
+.game-log[open] { padding-bottom: 8px; }
+.log-entry { padding: 4px 0; border-bottom: 1px solid #f0f0f0; font-size: 0.85rem; }
 
-.log-entry {
-  padding: 4px 0;
-  border-bottom: 1px solid #f0f0f0;
-}
+.game-error { color: var(--error-color); font-weight: bold; margin: 0; }
+.race-result { background: var(--card-background); border-radius: 12px; padding: var(--spacing-medium); text-align: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+.race-result .action-buttons { justify-content: center; }
 
-/* Responsive adjustments */
 @media (max-width: 768px) {
-  .game-title {
-    font-size: 2.5rem;
-  }
-  
-  .character-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  }
-  
-  .player-formation {
-    flex-direction: column;
-    align-items: center;
-  }
-  
-  .cyclist-card {
-    width: 100%;
-    max-width: 200px;
-  }
+  .game-title { font-size: 2.5rem; }
+  .character-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .game-board { padding: 8px; gap: 10px; }
+  .header-chip { padding: 0 10px; font-size: 0.9rem; }
+  .header-chip.turn.mine { font-size: 1rem; }
+  .game-header { margin-bottom: 6px; }
+  .track-display { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; padding: 8px; }
+  .track-square { min-height: 40px; font-size: 0.68rem; padding: 2px 1px; }
+  .square-number { font-size: 0.85rem; }
+  .team-marker { width: 18px; height: 18px; font-size: 0.65rem; }
+  .formations { gap: 8px; }
+  .player-formation { padding: 6px 8px 8px; gap: 2px; }
+  .player-formation h3 { font-size: 0.95rem; line-height: 1.3; padding-bottom: 3px; margin-bottom: 2px; border-bottom: 1px solid #eef0f3; }
+  .cyclist-card { min-height: 17px; line-height: 1.3; }
+  .team-position { font-size: 0.75rem; }
+  .cyclist-card { gap: 6px; font-size: 0.78rem; }
+  .action-panel { padding: 6px 10px 8px; }
+  .action-buttons.move-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* 本版加入：賽道格、隊伍標記、結果與錯誤 */
 .menu-screen { min-height: 70vh; }
@@ -300,41 +338,17 @@
 .selection-status { font-size: 0.8rem; color: var(--text-light); min-height: 1em; }
 .selection-controls { gap: var(--spacing-small); flex-wrap: wrap; }
 .track-type-picker { display: flex; flex-wrap: wrap; gap: var(--spacing-medium); border: 1px solid #e0e0e0; border-radius: var(--border-radius); }
-.track-square { position: relative; min-height: 64px; padding: 4px; border-radius: var(--border-radius); background: #f3f5f8; font-size: 0.75rem; display: flex; flex-direction: column; gap: 2px; }
-.track-square.start { background: #e8f5e9; font-weight: bold; }
-.terrain-uphill { background: #fff3e0; }
-.terrain-steep { background: #ffe0b2; }
-.terrain-downhill { background: #e3f2fd; }
-.terrain-turn { background: #f3e5f5; }
-.terrain-cobble { background: #eceff1; }
-.square-number { font-weight: bold; }
-.team-marker { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-weight: bold; }
-.team-marker.team-0 { background: var(--primary-color); }
-.team-marker.team-1 { background: var(--error-color); }
-.formations { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--spacing-medium); }
-.player-formation { flex-direction: column; align-items: stretch; background: var(--card-background); border-radius: var(--border-radius); padding: var(--spacing-small); }
-.player-formation.active { box-shadow: 0 0 0 2px var(--primary-color); }
-.player-formation h3 { display: flex; justify-content: space-between; margin: 4px 0; }
-.cyclist-card { width: auto; display: flex; gap: var(--spacing-small); align-items: center; padding: var(--spacing-small); }
-.cyclist-avatar { width: 40px; height: 40px; margin: 0; flex: none; }
-.cyclist-info { flex: 1; }
-.cyclist-stamina { font-size: 0.8rem; color: var(--text-light); }
-.action-group { margin-bottom: var(--spacing-small); }
-.action-label { font-size: 0.85rem; color: var(--text-light); }
-.action-button.selected { outline: 2px solid var(--secondary-color); }
-.game-error { color: var(--error-color); font-weight: bold; }
-.race-result { background: var(--card-background); border-radius: var(--border-radius); padding: var(--spacing-medium); text-align: center; }
 .tutorial-screen, .settings-screen { max-width: 720px; padding: var(--spacing-large); }
 @media (prefers-reduced-motion: reduce) {
   .menu-button, .character-card, .stamina-fill { transition: none; }
 }
 /* 觸控目標最小 44×44px */
-.mode-tabs a, .action-button, .menu-button, .character-card, .lobby-primary, .lobby-secondary, .lobby-link {
+.mode-tabs a, .action-button, .header-chip.leave, .menu-button, .character-card, .lobby-primary, .lobby-secondary, .lobby-link {
   min-height: 44px;
   min-width: 44px;
 }
 .mode-tabs a { display: inline-flex; align-items: center; }
 .track-type-picker label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; }
-.action-button { font: inherit; touch-action: manipulation; }
+.action-button { touch-action: manipulation; }
 .action-button:active, .menu-button:active { transform: scale(0.97); transition: transform 100ms ease-out; }
-.action-button:focus-visible, .menu-button:focus-visible, .mode-tabs a:focus-visible { outline: 3px solid var(--secondary-color); outline-offset: 2px; }
+.action-button:focus-visible, .header-chip.leave:focus-visible, .game-log summary:focus-visible, .menu-button:focus-visible, .mode-tabs a:focus-visible { outline: 3px solid var(--secondary-color); outline-offset: 2px; }
