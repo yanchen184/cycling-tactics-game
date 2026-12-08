@@ -6,7 +6,8 @@ routes = [{ pattern = "cycling.yanchen.app", custom_domain = true }]
 
 [assets]
 directory = "../client/build"
-run_worker_first = ["/api/*"]
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/media/*"]
 
 [vars]
 LOBBY_ORIGIN = "https://game.yanchen.app"

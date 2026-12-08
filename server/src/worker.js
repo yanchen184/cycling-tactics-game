@@ -4,6 +4,7 @@
  */
 import { createApp, handleAccountRequest } from './api.js';
 import { createLobbyVerifier } from './lobbyTicket.js';
+import { serveMedia } from './media.js';
 
 const ACCOUNT_HEADER = 'x-lobby-account';
 
@@ -33,6 +34,7 @@ export async function forwardToPlayer(env, account, request) {
 
 export default {
   fetch(request, env) {
+    if (new URL(request.url).pathname.startsWith('/media/')) return serveMedia(request, env.ASSETS);
     return appFor(env)(request);
   },
 };
