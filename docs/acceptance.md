@@ -131,3 +131,21 @@
 | 比賽中 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-06-race-in-progress.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-06-race-in-progress.png` |
 | 結果 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-07-race-result.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-07-race-result.png` |
 | 登出 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-08-logged-out.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-08-logged-out.png` |
+
+## VDD 影片
+
+2026-12-08 在正式環境錄製。Playwright 錄真實畫面，1280×720，帳號、email 與玩家名以灰色色塊遮蓋。
+
+| 影片 | 網址 | 長度 | 內容 |
+|---|---|---|---|
+| 驗收 | <https://cycling.yanchen.app/media/cycling-acceptance.mp4> | 61.0s | 大廳登入 → 卡片開風馳電掣 → 選賽道、蛇形選角 → 11 回合比到結果（對手獲勝），出賽 5 → 6 |
+| 宣傳 | <https://cycling.yanchen.app/media/cycling-promo.mp4> | 49.4s | 標題卡 → 一場 11 回合真實比賽（你贏了！）→ 結尾卡 |
+
+觀看頁：<https://html.yanchen.app/cycling-tactics-videos/>
+
+風馳電掣是玩家對電腦，對手是服務端 AI，沒有第二位真人玩家，所以影片沒有雙人視角。
+
+每支影片各錄兩次，逐格檢查後採用第二次。已知問題（未在剪輯中隱藏）：
+
+- 1280×720 視窗下，行動面板的「換位」列落在可視範圍外，要捲動才看得到。
+- 從大廳卡片直接進比賽時，遊戲頁沒有「風馳電掣」標題。
