@@ -53,7 +53,10 @@ function TeamPanel({ race, index }) {
             data-testid={`rider-${rider.id}`}
             title={`${FORMATION[slot]}・技能${used ? '已用' : '可用'}`}
           >
-            <span className="cyclist-name">{character.name}</span>
+            <span className="cyclist-name">
+              <span className={`formation-badge slot-${slot}`} data-testid={`formation-${rider.id}`}>{FORMATION[slot]}</span>
+              {character.name}
+            </span>
             <div className="stamina-bar" aria-label={`體力 ${rider.stamina}/${rider.max}`}>
               <div className="stamina-fill" style={{ width: `${(rider.stamina / rider.max) * 100}%` }} />
             </div>
@@ -125,6 +128,7 @@ function ActionPanel({ race, onAction, busy }) {
               >
                 <small>{name}</small>
                 <strong>{ability.name}</strong>
+                <span className="ability-effect" data-testid={`ability-effect-${rider.id}`}>{ability.description}</span>
               </button>
             );
           })}
@@ -167,10 +171,10 @@ function RaceResult({ race, onPlayAgain, onExit, exitLabel }) {
       </p>
       <div className="action-buttons">
         {onPlayAgain && (
-          <button type="button" className="menu-button primary" data-testid="play-again" onClick={onPlayAgain}>再玩一次</button>
+          <button type="button" className="action-button primary" data-testid="play-again" onClick={onPlayAgain}>再玩一次</button>
         )}
         {onExit && (
-          <button type="button" className="menu-button" data-testid="exit-to-menu" onClick={onExit}>{exitLabel}</button>
+          <button type="button" className="action-button" data-testid="exit-to-menu" onClick={onExit}>{exitLabel}</button>
         )}
       </div>
     </div>

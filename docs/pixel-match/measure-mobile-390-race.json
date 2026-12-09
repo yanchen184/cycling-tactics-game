@@ -81,8 +81,8 @@
       "block": "teamCard",
       "field": "height",
       "target": 94.6,
-      "actual": 97.8,
-      "diff": 3.2
+      "actual": 99.7,
+      "diff": 5.1
     },
     {
       "block": "teamCard",
@@ -95,15 +95,15 @@
       "block": "actionPanel",
       "field": "top",
       "target": 313,
-      "actual": 329.8,
-      "diff": 16.8
+      "actual": 331.7,
+      "diff": 18.7
     },
     {
       "block": "actionPanel",
       "field": "height",
       "target": 280.6,
-      "actual": 337.9,
-      "diff": 57.3
+      "actual": 367.1,
+      "diff": 86.5
     },
     {
       "block": "moveButton",
@@ -130,8 +130,8 @@
       "block": "skillButton",
       "field": "height",
       "target": 39.1,
-      "actual": 45,
-      "diff": 5.9
+      "actual": 74.2,
+      "diff": 35.1
     },
     {
       "block": "swapButton",
@@ -144,8 +144,8 @@
       "block": "gameLog",
       "field": "top",
       "target": 603.2,
-      "actual": 677.7,
-      "diff": 74.5
+      "actual": 708.7,
+      "diff": 105.5
     },
     {
       "block": "gameLog",

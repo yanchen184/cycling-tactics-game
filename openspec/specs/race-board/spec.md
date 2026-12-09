@@ -52,6 +52,21 @@
 - **WHEN** 比賽結束，外層給 `exitLabel="回遊戲大廳"`
 - **THEN** 結果區出口按鈕顯示「回遊戲大廳」；本機模式預設「返回選單」
 
+### Requirement: 行動資訊一眼可讀
+技能按鈕 SHALL 直接顯示技能效果文字；車隊面板 SHALL 在每名車手前標示位置（領先／中間／後衛）；頁首回合狀態 SHALL 在輪到玩家與對手回合時都佔滿剩餘寬度，390px 寬時「離開比賽」不換行（`client/src/components/GameBoard.js`、`client/src/styles/App.css`）。
+
+#### Scenario: 技能效果（BOARD-10）
+- **WHEN** 比賽畫面渲染
+- **THEN** 每顆技能按鈕內含該車手技能的效果說明（`characters.js` 的 `ability.description`）
+
+#### Scenario: 位置徽章（BOARD-11）
+- **WHEN** 比賽畫面渲染
+- **THEN** 兩隊車手依序標示「領先」「中間」「後衛」
+
+#### Scenario: 對手回合頁首不跳行（UIUX 走查）
+- **WHEN** 390×844 進入對手回合
+- **THEN** 回合、天氣、狀態、離開比賽四個 chip 在同一列（`docs/screenshots/uiux/mobile-390-06-opponent-turn.png`）
+
 ### Requirement: 觸控與手機版面
 可點元素 SHALL 至少 44×44px；390px 寬時頁面 SHALL 沒有水平捲動。
 
@@ -61,7 +76,7 @@
 
 #### Scenario: 手機比賽畫面對齊目標稿（pixel-match）
 - **WHEN** 390×844 開局，執行 `client/e2e/pixelmatch.mobile-race.mjs` 對照 `docs/pixel-match/targets/mobile-390-race.png`
-- **THEN** 字級（格號 13.6、車隊標題 16、車手名 12.8、行動標題 19.2、前進按鈕 16）與目標差 0；賽道卡、賽道格、車隊卡、前進按鈕的寬與間距差 ≤4px；其餘高度與位移差來自 44px 觸控目標，差異表見 `docs/acceptance.md`
+- **THEN** 字級（格號 13.6、車隊標題 16、車手名 12.8、行動標題 19.2、前進按鈕 16）與目標差 0；賽道卡、賽道格、車隊卡、前進按鈕的寬與間距差 ≤4px；其餘高度與位移差來自 44px 觸控目標與技能效果說明，差異表見 `docs/acceptance.md`
 - 起點格「起點」獨佔一行，隊伍標記在下一行（`client/src/components/GameBoard.js:15`）
 
 ### Requirement: 比賽規則
@@ -87,7 +102,7 @@
 
 | 條件 | 證據 | 狀態 |
 |---|---|---|
-| BOARD-1～9 | `client/src/__tests__/raceBoard.test.js`（9 項） | 通過 |
+| BOARD-1～11 | `client/src/__tests__/raceBoard.test.js`（11 項） | 通過 |
 | 44px、無水平捲動 | `client/e2e/uiux.walkthrough.mjs`，`docs/screenshots/uiux/report.json` | 通過（Chromium 1440／390） |
 | 手機比賽畫面 pixel-match | `client/e2e/pixelmatch.mobile-race.mjs`，`docs/pixel-match/measure-mobile-390-race.json`、`compare-mobile-390-race.png` | 通過（Chromium 390，刻意偏離見 `docs/acceptance.md`） |
 | RACE-1、RACE-2 | `client/src/__tests__/playerFlow.test.js` | 通過 |
