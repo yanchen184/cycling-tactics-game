@@ -87,4 +87,18 @@ describe('比賽畫面', () => {
     renderBoard(flatRace({ status: 'finished', winner: HUMAN }), { onExit: jest.fn(), exitLabel: '回遊戲大廳' });
     expect(screen.getByTestId('exit-to-menu')).toHaveTextContent('回遊戲大廳');
   });
+  test('[BOARD-10] 技能按鈕直接顯示效果，玩家不用滑鼠移過去才看得到', () => {
+    renderBoard(flatRace());
+    expect(screen.getByTestId('ability-effect-1')).toHaveTextContent('車隊前進 2 格，不耗體力');
+    expect(screen.getByTestId('action-ability-1')).toContainElement(screen.getByTestId('ability-effect-1'));
+  });
+
+  test('[BOARD-11] 車隊面板以徽章標示領先、中間、後衛', () => {
+    const race = flatRace();
+    renderBoard(race);
+    const [lead, mid, back] = race.teams[HUMAN].riders.map((r) => r.id);
+    expect(screen.getAllByTestId(`formation-${lead}`)[0]).toHaveTextContent('領先');
+    expect(screen.getAllByTestId(`formation-${mid}`)[0]).toHaveTextContent('中間');
+    expect(screen.getAllByTestId(`formation-${back}`)[0]).toHaveTextContent('後衛');
+  });
 });

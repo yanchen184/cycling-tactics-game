@@ -98,30 +98,31 @@
 | 賽道卡 | 高 | 146.9 | 144 | -2.9 | ✅ |
 | 賽道格 | 寬／高／間距 | 47.5／40.3／3.6 | 48.3／40／4 | +0.8／-0.3／+0.4 | ✅ |
 | 車隊卡 | top | 207.6 | 222 | +14.4 | chip 加高的連帶位移 |
-| 車隊卡 | 寬／高／間距 | 184／94.6／9.6 | 185／97.8／8 | +1／+3.2／-1.6 | ✅ |
-| 行動區 | top | 313 | 329.8 | +16.8 | chip 加高的連帶位移 |
-| 行動區 | 高 | 280.6 | 337.9 | +57.3 | 刻意偏離：四列按鈕各維持 44px |
+| 車隊卡 | 寬／間距 | 184／9.6 | 185／8 | +1／-1.6 | ✅ |
+| 車隊卡 | 高 | 94.6 | 99.7 | +5.1 | 刻意偏離：加位置徽章（領先／中間／後衛） |
+| 行動區 | top | 313 | 331.7 | +18.7 | chip 加高的連帶位移 |
+| 行動區 | 高 | 280.6 | 367.1 | +86.5 | 刻意偏離：四列按鈕各維持 44px，技能按鈕多兩行效果說明 |
 | 前進按鈕 | 寬／間距 | 176.4／7.6 | 175／8 | -1.4／+0.4 | ✅ |
 | 前進按鈕 | 高 | 30.3 | 44 | +13.7 | 刻意偏離：44px 觸控目標 |
-| 技能按鈕 | 高 | 39.1 | 45 | +5.9 | 刻意偏離：44px 觸控目標 |
+| 技能按鈕 | 高 | 39.1 | 74.2 | +35.1 | 刻意偏離：直接顯示技能效果，玩家不用猜 |
 | 換位按鈕 | 高 | 29.1 | 45 | +15.9 | 刻意偏離：44px 觸控目標，且保留車手名 |
-| 比賽紀錄 | top | 603.2 | 677.7 | +74.5 | 上方 44px 觸控目標累積 |
+| 比賽紀錄 | top | 603.2 | 708.7 | +105.5 | 上方偏離累積，仍在 844 高的首屏內 |
 | 比賽紀錄 | 高 | 31.5 | 44 | +12.5 | 刻意偏離：44px 觸控目標 |
 | 字級 | 格號／車隊標題／車手名／行動標題／前進按鈕 | 13.6／16／12.8／19.2／16 | 13.6／16／12.8／19.2／16 | 0 | ✅ |
 | 版面 | 橫向捲動 | 無 | 無 | — | ✅ |
 
-其他刻意偏離：地形照實際隨機賽道（目標稿沒有下坡）；天氣用 emoji；行動說明維持 12px（目標約 10px）；終點格只寫「終點」不加格號；帶隊車手名加粗。
+其他刻意偏離：地形照實際隨機賽道（目標稿沒有下坡）；天氣用 emoji；行動說明維持 12px（目標約 10px）；終點格只寫「終點」不加格號；帶隊車手名加粗；車手名前加位置徽章。
 
 ### 截圖
 
 | 步驟 | 1440 | 390 |
 |---|---|---|
-| 選單 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-01-menu.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-01-menu.png` |
-| 教學 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-02-tutorial.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-02-tutorial.png` |
-| 選角 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-04-draft-done.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-04-draft-done.png` |
-| 開賽 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-05-race-start.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-05-race-start.png` |
-| 結果 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\desktop-1440-07-result.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\uiux\mobile-390-07-result.png` |
-| 大廳結果 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\lobby-sso\09-race-result.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\lobby-sso\20-mobile-race.png` |
+| 選單 | `docs/screenshots/uiux/desktop-1440-01-menu.png` | `docs/screenshots/uiux/mobile-390-01-menu.png` |
+| 教學 | `docs/screenshots/uiux/desktop-1440-02-tutorial.png` | `docs/screenshots/uiux/mobile-390-02-tutorial.png` |
+| 選角 | `docs/screenshots/uiux/desktop-1440-04-draft-done.png` | `docs/screenshots/uiux/mobile-390-04-draft-done.png` |
+| 開賽 | `docs/screenshots/uiux/desktop-1440-05-race-start.png` | `docs/screenshots/uiux/mobile-390-05-race-start.png` |
+| 結果 | `docs/screenshots/uiux/desktop-1440-07-result.png` | `docs/screenshots/uiux/mobile-390-07-result.png` |
+| 大廳結果 | `docs/screenshots/lobby-sso/09-race-result.png` | `docs/screenshots/lobby-sso/20-mobile-race.png` |
 
 大廳 e2e 會在 `LOBBY_DIR`（預設 `C:/Users/user/workspace/game-lobby`）起 wrangler dev，結果取決於那個 checkout 的狀態；本輪用 game-lobby main（71aa9d3）的獨立 worktree 跑。
 
@@ -147,13 +148,13 @@
 
 | 步驟 | 1440 | 390 |
 |---|---|---|
-| 未登入 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-01-game-signed-out.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-01-game-signed-out.png` |
-| 大廳登入 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-02-lobby-login.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-02-lobby-login.png` |
-| 已登入 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-03-signed-in.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-03-signed-in.png` |
-| 選角完成 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-04-draft-done.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-04-draft-done.png` |
-| 比賽中 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-06-race-in-progress.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-06-race-in-progress.png` |
-| 結果 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-07-race-result.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-07-race-result.png` |
-| 登出 | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-desktop-08-logged-out.png` | `C:\Users\user\orca\workspaces\cycling-tactics-game\crayfish\docs\screenshots\prod-polish\direct-mobile-08-logged-out.png` |
+| 未登入 | `docs/screenshots/prod-polish/direct-desktop-01-game-signed-out.png` | `docs/screenshots/prod-polish/direct-mobile-01-game-signed-out.png` |
+| 大廳登入 | `docs/screenshots/prod-polish/direct-desktop-02-lobby-login.png` | `docs/screenshots/prod-polish/direct-mobile-02-lobby-login.png` |
+| 已登入 | `docs/screenshots/prod-polish/direct-desktop-03-signed-in.png` | `docs/screenshots/prod-polish/direct-mobile-03-signed-in.png` |
+| 選角完成 | `docs/screenshots/prod-polish/direct-desktop-04-draft-done.png` | `docs/screenshots/prod-polish/direct-mobile-04-draft-done.png` |
+| 比賽中 | `docs/screenshots/prod-polish/direct-desktop-06-race-in-progress.png` | `docs/screenshots/prod-polish/direct-mobile-06-race-in-progress.png` |
+| 結果 | `docs/screenshots/prod-polish/direct-desktop-07-race-result.png` | `docs/screenshots/prod-polish/direct-mobile-07-race-result.png` |
+| 登出 | `docs/screenshots/prod-polish/direct-desktop-08-logged-out.png` | `docs/screenshots/prod-polish/direct-mobile-08-logged-out.png` |
 
 ## VDD 影片
 

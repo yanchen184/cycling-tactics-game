@@ -61,6 +61,13 @@
 
 預估回合數：剩餘格數 ÷ 3，加上體力不夠時要休息的回合（全隊缺口 ÷ 9 與單人缺口 ÷ 3 取大）。
 
+## 規則來源查證（2026-12-09）
+
+- 原 repo 的全部 28 個 commit（到 `69e7e12`）只有 README 與前端程式，沒有規則書或 docs。README v0.1.0 列出 10 名車手、1-2-2-1 蛇形選角、破風與角色輪換、賽道類型與地形，沒有任何數值。
+- 查不到名為「風馳電掣」的既有桌遊，本作是原創規則。
+- 「領騎全額、跟騎減半」的破風概念與桌遊 Flamme Rouge 的尾流機制相近（[規則摘要](https://lehi-innovation.github.io/boardgame-rules/rules/flamme-rouge/)、[FAQ](https://rules.dized.com/flamme-rouge/faq)）。兩者機制不同：Flamme Rouge 用移動卡與疲勞卡，本作用體力數值、三人隊形、換位與一次性技能，所以不照搬它的數值。
+- 結論：上表「推定」的數值沒有外部原典可對照，以 `server/test/balance.test.js` 的自對打指標作為平衡依據。
+
 ## 證據
 
 - `server/test/rules.test.js`：流程、體力、行動、終點。

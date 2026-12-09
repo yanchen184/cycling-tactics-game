@@ -4,13 +4,13 @@
   "account": "login",
   "steps": {
     "01-game-signed-out": {
-      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-desktop-01-game-signed-out.png"
+      "screenshot": "docs/screenshots/prod-polish/direct-desktop-01-game-signed-out.png"
     },
     "loginPage": {
       "url": "https://game.yanchen.app/login?return=https%3A%2F%2Fcycling.yanchen.app%2F"
     },
     "02-lobby-login": {
-      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-desktop-02-lobby-login.png"
+      "screenshot": "docs/screenshots/prod-polish/direct-desktop-02-lobby-login.png"
     },
     "returnedTo": {
       "url": "https://cycling.yanchen.app/"
@@ -27,22 +27,22 @@
     },
     "previousRaceShown": "對手獲勝 共 11 回合・您的車隊 第 13 格・對手車隊 第 20 格 再玩一次 回遊戲大廳",
     "03-signed-in-previous-result": {
-      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-desktop-03-signed-in-previous-result.png"
+      "screenshot": "docs/screenshots/prod-polish/direct-desktop-03-signed-in-previous-result.png"
     },
     "03-signed-in": {
-      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-desktop-03-signed-in.png"
+      "screenshot": "docs/screenshots/prod-polish/direct-desktop-03-signed-in.png"
     },
     "04-draft-done": {
-      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-desktop-04-draft-done.png"
+      "screenshot": "docs/screenshots/prod-polish/direct-desktop-04-draft-done.png"
     },
     "05-race-started": {
-      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-desktop-05-race-started.png"
+      "screenshot": "docs/screenshots/prod-polish/direct-desktop-05-race-started.png"
     },
     "06-race-in-progress": {
-      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-desktop-06-race-in-progress.png"
+      "screenshot": "docs/screenshots/prod-polish/direct-desktop-06-race-in-progress.png"
     },
     "07-race-result": {
-      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-desktop-07-race-result.png"
+      "screenshot": "docs/screenshots/prod-polish/direct-desktop-07-race-result.png"
     },
     "race": {
       "raceId": "83b69e8c-1d7c-4d7c-a5c9-04c5a6f3b665",
@@ -75,7 +75,7 @@
     },
     "reloadKeepsStats": true,
     "08-logged-out": {
-      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/crayfish/docs/screenshots/prod-polish/direct-desktop-08-logged-out.png"
+      "screenshot": "docs/screenshots/prod-polish/direct-desktop-08-logged-out.png"
     },
     "logout": {
       "session": {

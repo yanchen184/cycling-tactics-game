@@ -44,8 +44,8 @@
     },
     {
       "step": "actions-to-finish",
-      "actions": 33,
-      "result": "對手獲勝\n\n共 8 回合・您的車隊 第 9 格・對手車隊 第 20 格\n\n再玩一次\n返回選單"
+      "actions": 40,
+      "result": "對手獲勝\n\n共 9 回合・您的車隊 第 11 格・對手車隊 第 20 格\n\n再玩一次\n返回選單"
     },
     {
       "step": "08-play-again",
@@ -99,8 +99,8 @@
     },
     {
       "step": "actions-to-finish",
-      "actions": 47,
-      "result": "對手獲勝\n\n共 10 回合・您的車隊 第 11 格・對手車隊 第 20 格\n\n再玩一次\n返回選單"
+      "actions": 51,
+      "result": "對手獲勝\n\n共 11 回合・您的車隊 第 14 格・對手車隊 第 20 格\n\n再玩一次\n返回選單"
     },
     {
       "step": "08-play-again",
