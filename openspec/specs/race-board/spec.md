@@ -17,6 +17,10 @@
 - **WHEN** 玩家到第 20 格、對手在第 14 格且比賽結束
 - **THEN** 標記在對應格子，顯示「你贏了！」，行動區隱藏，「再玩一次」可按
 
+#### Scenario: 結算卡（BOARD-12）
+- **WHEN** 比賽結束，對手先過線，第 12 回合，玩家在第 15 格、對手在第 20 格
+- **THEN** 結算卡標題「對手獲勝」帶 `loss` 樣式（勝為 `win`），下方三格統計依序為回合 12、玩家車隊第 15 格、對手車隊第 20 格（`client/src/components/GameBoard.js:164-184`）
+
 ### Requirement: 行動介面
 輪到玩家時 SHALL 可以踩踏 1–3 格、休息、用技能或換位；付不起體力或已用過的選項 SHALL 停用；非玩家回合 SHALL 全部停用。
 
@@ -77,6 +81,10 @@
 #### Scenario: 手機比賽畫面對齊目標稿（pixel-match）
 - **WHEN** 390×844 開局，執行 `client/e2e/pixelmatch.mobile-race.mjs` 對照 `docs/pixel-match/targets/mobile-390-race.png`
 - **THEN** 字級（格號 13.6、車隊標題 16、車手名 12.8、行動標題 19.2、前進按鈕 16）與目標差 0；賽道卡、賽道格、車隊卡、前進按鈕的寬與間距差 ≤4px；其餘高度與位移差來自 44px 觸控目標與技能效果說明，差異表見 `docs/acceptance.md`
+#### Scenario: 桌機比賽畫面與手機結算畫面對齊目標稿（pixel-match）
+- **WHEN** 帶 `REACT_APP_CYCLING_TACTICS_API` 建置，執行 `client/e2e/pixelmatch.screens.mjs`，對照 `docs/pixel-match/targets/desktop-1440-race.png`（1440×900 開局）與 `targets/mobile-390-result.png`（390×844 結算）
+- **THEN** 桌機版面寬 952、賽道卡、賽道格、車隊卡（含間距 18）、技能按鈕高 68、比賽紀錄位置差 ≤4px；手機結算標題字級 30、統計格與按鈕寬差 ≤4px；其餘差來自 44px 觸控目標與上方區塊連帶位移，差異表見 `docs/acceptance.md`
+
 - 起點格「起點」獨佔一行，隊伍標記在下一行（`client/src/components/GameBoard.js:15`）
 
 ### Requirement: 比賽規則
@@ -102,8 +110,9 @@
 
 | 條件 | 證據 | 狀態 |
 |---|---|---|
-| BOARD-1～11 | `client/src/__tests__/raceBoard.test.js`（11 項） | 通過 |
+| BOARD-1～12 | `client/src/__tests__/raceBoard.test.js`（12 項） | 通過 |
 | 44px、無水平捲動 | `client/e2e/uiux.walkthrough.mjs`，`docs/screenshots/uiux/report.json` | 通過（Chromium 1440／390） |
+| 桌機比賽、手機結算 pixel-match | `client/e2e/pixelmatch.screens.mjs`，`docs/pixel-match/measure-desktop-1440-race.json`、`measure-mobile-390-result.json` 與 compare 圖 | 通過（Chromium，刻意偏離見 `docs/acceptance.md`） |
 | 手機比賽畫面 pixel-match | `client/e2e/pixelmatch.mobile-race.mjs`，`docs/pixel-match/measure-mobile-390-race.json`、`compare-mobile-390-race.png` | 通過（Chromium 390，刻意偏離見 `docs/acceptance.md`） |
 | RACE-1、RACE-2 | `client/src/__tests__/playerFlow.test.js` | 通過 |
 | 規則 | `server/test/rules.test.js`、`rulesMatrix.test.js`、`balance.test.js` | 通過 |

@@ -34,7 +34,10 @@ export async function forwardToPlayer(env, account, request) {
 
 export default {
   fetch(request, env) {
-    if (new URL(request.url).pathname.startsWith('/media/')) return serveMedia(request, env.ASSETS);
+    const { pathname } = new URL(request.url);
+    if (pathname.startsWith('/media/')) return serveMedia(request, env.ASSETS);
+    // 靜態檔由 assets 先處理，走到這裡的非 /api/ 路徑是不存在的檔案
+    if (!pathname.startsWith('/api/')) return new Response('Not Found', { status: 404 });
     return appFor(env)(request);
   },
 };

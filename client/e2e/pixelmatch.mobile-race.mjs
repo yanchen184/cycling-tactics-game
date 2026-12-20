@@ -28,7 +28,7 @@ const TARGET = {
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto(base);
+  await page.goto(`${base}#local`);
   await page.getByText('開始新遊戲').click();
   for (let pick = 0; pick < 3; pick += 1) {
     await page.getByTestId('draft-status').filter({ hasText: '您的選擇' }).waitFor();

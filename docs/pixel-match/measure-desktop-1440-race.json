@@ -1,0 +1,159 @@
+{
+  "rows": [
+    {
+      "block": "board",
+      "field": "left",
+      "target": 244.5,
+      "actual": 244,
+      "diff": -0.5
+    },
+    {
+      "block": "board",
+      "field": "width",
+      "target": 952,
+      "actual": 952,
+      "diff": 0
+    },
+    {
+      "block": "header",
+      "field": "top",
+      "target": 93,
+      "actual": 92,
+      "diff": -1
+    },
+    {
+      "block": "header",
+      "field": "height",
+      "target": 43,
+      "actual": 44,
+      "diff": 1
+    },
+    {
+      "block": "trackCard",
+      "field": "top",
+      "target": 148,
+      "actual": 148,
+      "diff": 0
+    },
+    {
+      "block": "trackCard",
+      "field": "height",
+      "target": 134,
+      "actual": 134,
+      "diff": 0
+    },
+    {
+      "block": "trackSquare",
+      "field": "width",
+      "target": 67,
+      "actual": 66.5,
+      "diff": -0.5
+    },
+    {
+      "block": "trackSquare",
+      "field": "height",
+      "target": 56,
+      "actual": 56,
+      "diff": 0
+    },
+    {
+      "block": "trackSquare",
+      "field": "gap",
+      "target": 5,
+      "actual": 6,
+      "diff": 1
+    },
+    {
+      "block": "teamCard",
+      "field": "top",
+      "target": 295,
+      "actual": 294,
+      "diff": -1
+    },
+    {
+      "block": "teamCard",
+      "field": "width",
+      "target": 467,
+      "actual": 467,
+      "diff": 0
+    },
+    {
+      "block": "teamCard",
+      "field": "height",
+      "target": 125,
+      "actual": 124,
+      "diff": -1
+    },
+    {
+      "block": "teamCard",
+      "field": "gap",
+      "target": 18,
+      "actual": 18,
+      "diff": 0
+    },
+    {
+      "block": "actionPanel",
+      "field": "top",
+      "target": 436,
+      "actual": 430,
+      "diff": -6
+    },
+    {
+      "block": "actionPanel",
+      "field": "height",
+      "target": 322,
+      "actual": 332,
+      "diff": 10
+    },
+    {
+      "block": "moveButton",
+      "field": "width",
+      "target": 225,
+      "actual": 226,
+      "diff": 1
+    },
+    {
+      "block": "moveButton",
+      "field": "height",
+      "target": 41,
+      "actual": 44,
+      "diff": 3
+    },
+    {
+      "block": "moveButton",
+      "field": "gap",
+      "target": 7,
+      "actual": 8,
+      "diff": 1
+    },
+    {
+      "block": "skillButton",
+      "field": "height",
+      "target": 68,
+      "actual": 68,
+      "diff": 0
+    },
+    {
+      "block": "swapButton",
+      "field": "height",
+      "target": 47,
+      "actual": 45,
+      "diff": -2
+    },
+    {
+      "block": "gameLog",
+      "field": "top",
+      "target": 774,
+      "actual": 774,
+      "diff": 0
+    },
+    {
+      "block": "gameLog",
+      "field": "height",
+      "target": 42,
+      "actual": 44,
+      "diff": 2
+    }
+  ],
+  "overflowX": false
+}

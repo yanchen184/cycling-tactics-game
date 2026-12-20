@@ -1,0 +1,105 @@
+{
+  "browser": "webkit",
+  "entry": "card",
+  "viewport": "mobile",
+  "account": "login",
+  "steps": {
+    "02-lobby-login": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/artifacts-trout/prod/webkit-card-mobile-02-lobby-login.png"
+    },
+    "01-lobby-card": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/artifacts-trout/prod/webkit-card-mobile-01-lobby-card.png"
+    },
+    "card": {
+      "href": "https://cycling.yanchen.app/",
+      "text": "可遊玩\n風馳電掣\n開始遊戲\n\n1 人（對電腦）\n\n組三人車隊、靠破風與輪換搶先衝線的回合制自行車戰術遊戲。"
+    },
+    "returnedTo": {
+      "url": "https://cycling.yanchen.app/"
+    },
+    "identity": {
+      "playerNameShown": true,
+      "playerNameMatchesAccount": true,
+      "statsBefore": {
+        "races": 5,
+        "finished": 5,
+        "wins": 0,
+        "bestTurns": null
+      }
+    },
+    "previousRaceShown": "對手獲勝 共 10 回合・您的車隊 第 10 格・對手車隊 第 20 格 再玩一次 回遊戲大廳",
+    "03-signed-in-previous-result": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/artifacts-trout/prod/webkit-card-mobile-03-signed-in-previous-result.png"
+    },
+    "03-signed-in": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/artifacts-trout/prod/webkit-card-mobile-03-signed-in.png"
+    },
+    "04-draft-done": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/artifacts-trout/prod/webkit-card-mobile-04-draft-done.png"
+    },
+    "05-race-started": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/artifacts-trout/prod/webkit-card-mobile-05-race-started.png"
+    },
+    "06-race-in-progress": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/artifacts-trout/prod/webkit-card-mobile-06-race-in-progress.png"
+    },
+    "07-race-result": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/artifacts-trout/prod/webkit-card-mobile-07-race-result.png"
+    },
+    "race": {
+      "raceId": "626a841f-feec-4f7f-aea6-5833ef3e4746",
+      "picks": [
+        1,
+        2,
+        3
+      ],
+      "rounds": 8,
+      "outcome": "對手獲勝",
+      "tally": {
+        "steps": 8,
+        "byAction": {
+          "move-3": 1,
+          "move-1": 3,
+          "rest": 3,
+          "move-2": 1
+        }
+      },
+      "positions": [
+        8,
+        20
+      ],
+      "statsAfter": {
+        "races": 6,
+        "finished": 6,
+        "wins": 0,
+        "bestTurns": null
+      }
+    },
+    "reloadKeepsStats": true,
+    "08-logged-out": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/artifacts-trout/prod/webkit-card-mobile-08-logged-out.png"
+    },
+    "logout": {
+      "session": {
+        "user": null
+      }
+    },
+    "09-local-race-started": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/artifacts-trout/prod/webkit-card-mobile-09-local-race-started.png"
+    },
+    "10-local-result": {
+      "screenshot": "C:/Users/user/orca/workspaces/cycling-tactics-game/artifacts-trout/prod/webkit-card-mobile-10-local-result.png"
+    },
+    "local": {
+      "actions": 9,
+      "result": "對手獲勝 共 9 回合・您的車隊 第 17 格・對手車隊 第 20 格 再玩一次 返回選單"
+    }
+  },
+  "consoleErrors": {
+    "console": [],
+    "page": [],
+    "requestFailed": [],
+    "http": []
+  },
+  "result": "pass"
+}
