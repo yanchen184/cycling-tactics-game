@@ -71,6 +71,18 @@ describe('比賽畫面', () => {
     expect(onPlayAgain).toHaveBeenCalled();
   });
 
+  test('[BOARD-12] 結算卡以三格統計顯示回合與雙方位置，勝負標題帶結果樣式', () => {
+    const race = flatRace({ status: 'finished', winner: AI, round: 12 });
+    race.teams[HUMAN].position = 15;
+    race.teams[AI].position = 20;
+    renderBoard(race);
+    const result = screen.getByTestId('race-result');
+    expect(result.querySelector('.result-title')).toHaveClass('loss');
+    expect(result.querySelector('.result-title')).toHaveTextContent('對手獲勝');
+    const stats = [...result.querySelectorAll('.result-stat')].map((stat) => stat.textContent);
+    expect(stats).toEqual(['回合12', `${race.teams[HUMAN].name}第 15 格`, `${race.teams[AI].name}第 20 格`]);
+  });
+
   test('[BOARD-7] 錯誤訊息顯示在畫面上', () => {
     renderBoard(flatRace(), { error: '體力不足，無法前進這麼多格' });
     expect(screen.getByRole('alert')).toHaveTextContent('體力不足');

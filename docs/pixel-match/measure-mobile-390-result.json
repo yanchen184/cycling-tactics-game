@@ -1,0 +1,82 @@
+{
+  "rows": [
+    {
+      "block": "resultCard",
+      "field": "top",
+      "target": 356.1,
+      "actual": 420.6,
+      "diff": 64.5
+    },
+    {
+      "block": "resultCard",
+      "field": "height",
+      "target": 219.1,
+      "actual": 247.4,
+      "diff": 28.3
+    },
+    {
+      "block": "resultTitle",
+      "field": "fontSize",
+      "target": 30,
+      "actual": 30,
+      "diff": 0
+    },
+    {
+      "block": "resultStat",
+      "field": "top",
+      "target": 416,
+      "actual": 488.6,
+      "diff": 72.6
+    },
+    {
+      "block": "resultStat",
+      "field": "width",
+      "target": 110.6,
+      "actual": 111.3,
+      "diff": 0.7
+    },
+    {
+      "block": "resultStat",
+      "field": "height",
+      "target": 54.7,
+      "actual": 57.4,
+      "diff": 2.7
+    },
+    {
+      "block": "resultStat",
+      "field": "gap",
+      "target": 6.4,
+      "actual": 6,
+      "diff": -0.4
+    },
+    {
+      "block": "playAgain",
+      "field": "width",
+      "target": 344.9,
+      "actual": 346,
+      "diff": 1.1
+    },
+    {
+      "block": "playAgain",
+      "field": "height",
+      "target": 36,
+      "actual": 44,
+      "diff": 8
+    },
+    {
+      "block": "gameLog",
+      "field": "top",
+      "target": 588.4,
+      "actual": 678,
+      "diff": 89.6
+    },
+    {
+      "block": "gameLog",
+      "field": "height",
+      "target": 37.9,
+      "actual": 44,
+      "diff": 6.1
+    }
+  ],
+  "overflowX": false
+}

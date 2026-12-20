@@ -113,7 +113,7 @@ function ActionPanel({ race, onAction, busy }) {
 
       <div className="action-group">
         <span className="action-label">技能（每人每場一次）</span>
-        <div className="action-buttons triple">
+        <div className="action-buttons triple skill-grid">
           {team.riders.map((rider) => {
             const { ability, name } = characterById(rider.id);
             return (
@@ -163,13 +163,16 @@ function ActionPanel({ race, onAction, busy }) {
 
 function RaceResult({ race, onPlayAgain, onExit, exitLabel }) {
   const text = race.winner === null ? '雙方平手' : race.winner === HUMAN ? '你贏了！' : '對手獲勝';
+  const outcome = race.winner === null ? 'draw' : race.winner === HUMAN ? 'win' : 'loss';
   return (
     <div className="race-result" data-testid="race-result" role="status">
-      <h3>{text}</h3>
-      <p>
-        共 {race.round} 回合・{race.teams[HUMAN].name} 第 {race.teams[HUMAN].position} 格・{race.teams[AI].name} 第 {race.teams[AI].position} 格
-      </p>
-      <div className="action-buttons">
+      <h3 className={`result-title ${outcome}`}>{text}</h3>
+      <dl className="result-stats">
+        <div className="result-stat"><dt>回合</dt><dd>{race.round}</dd></div>
+        <div className="result-stat"><dt>{race.teams[HUMAN].name}</dt><dd>第 {race.teams[HUMAN].position} 格</dd></div>
+        <div className="result-stat"><dt>{race.teams[AI].name}</dt><dd>第 {race.teams[AI].position} 格</dd></div>
+      </dl>
+      <div className="action-buttons result-actions">
         {onPlayAgain && (
           <button type="button" className="action-button primary" data-testid="play-again" onClick={onPlayAgain}>再玩一次</button>
         )}

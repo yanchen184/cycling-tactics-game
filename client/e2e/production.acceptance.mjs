@@ -3,12 +3,17 @@
  *
  *   node e2e/production.acceptance.mjs --entry=direct|card --viewport=desktop|mobile --account=register|login
  *
- * 環境變數：PROD_EMAIL（必填）、PROD_PASSWORD（必填）、PROD_NAME（register 時用）、PROD_SHOT_DIR（截圖與 evidence JSON 目錄）。
+ * 環境變數：
+ *   帳號：LIVE_ACCOUNTS_FILE（既有帳號 JSON，{ "<key>": { name, email, password } }）＋ ACCOUNT_KEY（預設 a），
+ *         或 PROD_EMAIL、PROD_PASSWORD、PROD_NAME（register 時用）。
+ *   BROWSER（chromium／firefox／webkit，預設 chromium）、PROD_SHOT_DIR（截圖與 evidence JSON 目錄）。
  * entry=direct：從遊戲頁按「登入」到大廳登入頁，登入後導回遊戲。
  * entry=card：在大廳登入，從大廳卡片按「開始遊戲」開新分頁進遊戲。
+ * 大廳帳號模式打完一場並登出後，再切到 #local 本機模式對電腦打完一場。
+ * evidence 記 console 錯誤、頁面錯誤、失敗請求與 HTTP ≥ 400 回應。
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { chromium, expect } from '@playwright/test';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chromium, firefox, webkit, expect } from '@playwright/test';
 
 const LOBBY = 'https://game.yanchen.app';
 const GAME = 'https://cycling.yanchen.app/';
@@ -22,13 +27,26 @@ const args = Object.fromEntries(process.argv.slice(2).map((arg) => arg.replace(/
 const entry = args.entry ?? 'direct';
 const viewportName = args.viewport ?? 'desktop';
 const accountMode = args.account ?? 'login';
-const user = { name: process.env.PROD_NAME, email: process.env.PROD_EMAIL, password: process.env.PROD_PASSWORD };
+const BROWSERS = { chromium, firefox, webkit };
+const browserName = process.env.BROWSER ?? 'chromium';
+if (!BROWSERS[browserName]) throw new Error(`BROWSER 只能是 ${Object.keys(BROWSERS).join('／')}`);
+
+function loadUser() {
+  if (process.env.LIVE_ACCOUNTS_FILE) {
+    const accounts = JSON.parse(readFileSync(process.env.LIVE_ACCOUNTS_FILE, 'utf8'));
+    const account = accounts[process.env.ACCOUNT_KEY ?? 'a'];
+    if (!account) throw new Error('LIVE_ACCOUNTS_FILE 裡沒有 ACCOUNT_KEY 指定的帳號');
+    return { name: account.name, email: account.email, password: account.password };
+  }
+  return { name: process.env.PROD_NAME, email: process.env.PROD_EMAIL, password: process.env.PROD_PASSWORD };
+}
+const user = loadUser();
 if (!user.email || !user.password || (accountMode === 'register' && !user.name)) {
-  throw new Error('需要 PROD_EMAIL、PROD_PASSWORD；register 另需 PROD_NAME');
+  throw new Error('需要 LIVE_ACCOUNTS_FILE，或 PROD_EMAIL、PROD_PASSWORD；register 另需 PROD_NAME');
 }
 const SHOT_DIR = process.env.PROD_SHOT_DIR ?? 'prod-screenshots';
-const prefix = `${entry}-${viewportName}`;
-const evidence = { entry, viewport: viewportName, account: accountMode, steps: {} };
+const prefix = `${browserName}-${entry}-${viewportName}`;
+const evidence = { browser: browserName, entry, viewport: viewportName, account: accountMode, steps: {} };
 mkdirSync(SHOT_DIR, { recursive: true });
 
 /** 帳號欄位（名稱、email、大廳玩家名）在截圖中以色塊遮蓋。 */
@@ -135,13 +153,57 @@ async function draft(page) {
   return [first, ...rest];
 }
 
+/** 本機模式（#local）：電腦在瀏覽器內行動；能走就走最多格，不能就休息，直到結果畫面。 */
+async function playLocal(page) {
+  await page.goto(`${GAME}#local`);
+  await page.reload();
+  await expect(page.getByTestId('mode-local')).toHaveAttribute('aria-current', 'page');
+  await page.getByText('開始新遊戲').click();
+  for (let pick = 0; pick < 3; pick += 1) {
+    await page.getByTestId('draft-status').filter({ hasText: '您的選擇' }).waitFor();
+    await page.locator('.character-card:not([disabled])').first().click();
+  }
+  await page.getByTestId('draft-confirm').click();
+  await expect(page.getByTestId('game-board')).toBeVisible();
+  await shot(page, '09-local-race-started');
+  let actions = 0;
+  for (let i = 0; i < MAX_STEPS * 20 && !(await page.getByTestId('race-result').count()); i += 1) {
+    const rest = page.getByTestId('action-rest');
+    if (!(await rest.count()) || !(await rest.isEnabled())) {
+      await page.waitForTimeout(200);
+      continue;
+    }
+    const { button } = await pickButton(page);
+    await button.click();
+    actions += 1;
+    await page.waitForTimeout(150);
+  }
+  await expect(page.getByTestId('race-result')).toBeVisible();
+  await shot(page, '10-local-result');
+  evidence.steps.local = { actions, result: (await page.getByTestId('race-result').innerText()).replace(/\s+/g, ' ').slice(0, 80) };
+}
+
+/** 記錄 console 錯誤、頁面錯誤、失敗請求與 HTTP ≥ 400（只記路徑，不記 query）。 */
+function watchErrors(context) {
+  const errors = { console: [], page: [], requestFailed: [], http: [] };
+  const where = (url) => { const u = new URL(url); return `${u.origin}${u.pathname}`; };
+  const attach = (p) => {
+    p.on('console', (msg) => { if (msg.type() === 'error') errors.console.push(msg.text().slice(0, 200)); });
+    p.on('pageerror', (err) => errors.page.push(String(err).slice(0, 200)));
+    p.on('requestfailed', (req) => errors.requestFailed.push(`${req.method()} ${where(req.url())} ${req.failure()?.errorText ?? ''}`));
+    p.on('response', (res) => { if (res.status() >= 400) errors.http.push(`${res.request().method()} ${where(res.url())} ${res.status()}`); });
+  };
+  context.on('page', attach);
+  return errors;
+}
+
 async function main() {
-  const browser = await chromium.launch();
-  const context = await browser.newContext({ viewport: VIEWPORTS[viewportName], isMobile: viewportName === 'mobile', hasTouch: viewportName === 'mobile' });
+  const mobile = viewportName === 'mobile';
+  const browser = await BROWSERS[browserName].launch();
+  // Firefox 不支援 isMobile，手機只設寬度與觸控
+  const context = await browser.newContext({ viewport: VIEWPORTS[viewportName], hasTouch: mobile, ...(browserName === 'firefox' ? {} : { isMobile: mobile }) });
+  const consoleErrors = watchErrors(context);
   const lobbyPage = await context.newPage();
-  const consoleErrors = [];
-  context.on('page', (p) => p.on('pageerror', (err) => consoleErrors.push(String(err))));
-  lobbyPage.on('pageerror', (err) => consoleErrors.push(String(err)));
 
   try {
     const page = entry === 'card' ? await enterFromCard(lobbyPage) : await enterDirect(lobbyPage);
@@ -149,11 +211,11 @@ async function main() {
     // 身分：名字來自大廳帳號、唯讀
     await expect(page.getByTestId('mode-lobby')).toHaveAttribute('aria-current', 'page');
     await expect(page.getByTestId('lobby-account')).toHaveAttribute('data-status', 'signed-in', { timeout: 20_000 });
-    await expect(page.getByTestId('lobby-player-name')).toHaveValue(process.env.PROD_NAME ?? /.+/);
+    await expect(page.getByTestId('lobby-player-name')).toHaveValue(user.name ?? /.+/);
     await expect(page.getByTestId('lobby-player-name')).toHaveAttribute('readonly', '');
     const statsBefore = parseStats(await page.getByTestId('lobby-stats').innerText().then((t) => t.replace(/\s+/g, '')));
     const shownName = await page.getByTestId('lobby-player-name').inputValue();
-    evidence.steps.identity = { playerNameShown: shownName.length > 0, playerNameMatchesAccount: !process.env.PROD_NAME || shownName === process.env.PROD_NAME, statsBefore };
+    evidence.steps.identity = { playerNameShown: shownName.length > 0, playerNameMatchesAccount: !user.name || shownName === user.name, statsBefore };
     // 帳號上一場已結束時，畫面先顯示那場的結果（存在服務端），按「再玩一次」回到選角
     await expect(page.getByRole('heading', { name: '選擇角色' }).or(page.getByTestId('play-again'))).toBeVisible();
     if (await page.getByTestId('play-again').isVisible()) {
@@ -212,6 +274,9 @@ async function main() {
     expect(session.user ?? null).toBeNull();
     await shot(page, '08-logged-out');
     evidence.steps.logout = { session };
+
+    // 本機模式（#local）對瀏覽器內電腦打一場
+    await playLocal(page);
     evidence.consoleErrors = consoleErrors;
     evidence.result = 'pass';
   } catch (error) {
@@ -224,7 +289,7 @@ async function main() {
     writeFileSync(`${SHOT_DIR}/${prefix}.json`, `${JSON.stringify(evidence, null, 2)}\n`);
     await browser.close();
   }
-  console.log(JSON.stringify({ result: evidence.result, error: evidence.error?.split('\n')[0], race: evidence.steps.race, identity: evidence.steps.identity, previousRaceShown: evidence.steps.previousRaceShown, returnedTo: evidence.steps.returnedTo }, null, 2));
+  console.log(JSON.stringify({ result: evidence.result, error: evidence.error?.split('\n')[0], race: evidence.steps.race, identity: evidence.steps.identity, previousRaceShown: evidence.steps.previousRaceShown, returnedTo: evidence.steps.returnedTo, local: evidence.steps.local, errors: evidence.consoleErrors }, null, 2));
 }
 
 await main();

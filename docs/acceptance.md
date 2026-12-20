@@ -113,6 +113,41 @@
 
 其他刻意偏離：地形照實際隨機賽道（目標稿沒有下坡）；天氣用 emoji；行動說明維持 12px（目標約 10px）；終點格只寫「終點」不加格號；帶隊車手名加粗；車手名前加位置徽章。
 
+### pixel-match（桌機比賽畫面、手機結算畫面）
+
+目標稿 `docs/pixel-match/targets/desktop-1440-race.png`（1440×900，scale 1）與 `targets/mobile-390-result.png`（977px 寬，÷2.505）。
+重跑：`cd client && REACT_APP_CYCLING_TACTICS_API=https://cycling.yanchen.app npm run build && npx serve -l 3191 build`，另開終端 `node e2e/pixelmatch.screens.mjs http://localhost:3191/ ../docs/pixel-match`。
+輸出 `compare-desktop-1440-race.png`、`compare-mobile-390-result.png`（左目標、右實作）與對應 `measure-*.json`。容差同上。
+
+桌機 1440 比賽開局：
+
+| 區塊 | 項目 | 目標 | 實作 | 差 | 判定 |
+|---|---|---|---|---|---|
+| 版面 | left／寬 | 244.5／952 | 244／952 | -0.5／0 | ✅ |
+| 狀態列 | top／高 | 93／43 | 92／44 | -1／+1 | ✅ |
+| 賽道卡 | top／高 | 148／134 | 148／134 | 0 | ✅ |
+| 賽道格 | 寬／高／間距 | 67／56／5 | 66.5／56／6 | -0.5／0／+1 | ✅ |
+| 車隊卡 | top／寬／高／間距 | 295／467／125／18 | 294／467／124／18 | -1／0／-1／0 | ✅ |
+| 行動區 | top | 436 | 430 | -6 | 刻意偏離：前進按鈕 44px 觸控目標，行動區上緣跟著前移 |
+| 行動區 | 高 | 322 | 332 | +10 | 同上，四列按鈕各維持 44px |
+| 前進按鈕 | 寬／高／間距 | 225／41／7 | 226／44／8 | +1／+3／+1 | ✅ |
+| 技能按鈕 | 高 | 68 | 68 | 0 | ✅ |
+| 換位按鈕 | 高 | 47 | 45 | -2 | ✅ |
+| 比賽紀錄 | top／高 | 774／42 | 774／44 | 0／+2 | ✅ |
+
+手機 390 結算：
+
+| 區塊 | 項目 | 目標 | 實作 | 差 | 判定 |
+|---|---|---|---|---|---|
+| 結算卡 | top | 356.1 | 420.6 | +64.5 | 上方 chip 44px、賽道與車隊卡較高的連帶位移（同手機比賽畫面表） |
+| 結算卡 | 高 | 219.1 | 247.4 | +28.3 | 刻意偏離：兩顆按鈕各 44px 觸控目標 |
+| 勝負標題 | 字級 | 30 | 30 | 0 | ✅ |
+| 統計格 | 寬／高／間距 | 110.6／54.7／6.4 | 111.3／57.4／6 | +0.7／+2.7／-0.4 | ✅ |
+| 再玩一次 | 寬 | 344.9 | 346 | +1.1 | ✅ |
+| 再玩一次 | 高 | 36 | 44 | +8 | 刻意偏離：44px 觸控目標 |
+| 比賽紀錄 | top | 588.4 | 678 | +89.6 | 上方偏離累積 |
+| 比賽紀錄 | 高 | 37.9 | 44 | +6.1 | 刻意偏離：44px 觸控目標 |
+
 ### 截圖
 
 | 步驟 | 1440 | 390 |
@@ -155,6 +190,29 @@
 | 比賽中 | `docs/screenshots/prod-polish/direct-desktop-06-race-in-progress.png` | `docs/screenshots/prod-polish/direct-mobile-06-race-in-progress.png` |
 | 結果 | `docs/screenshots/prod-polish/direct-desktop-07-race-result.png` | `docs/screenshots/prod-polish/direct-mobile-07-race-result.png` |
 | 登出 | `docs/screenshots/prod-polish/direct-desktop-08-logged-out.png` | `docs/screenshots/prod-polish/direct-mobile-08-logged-out.png` |
+
+### 三種瀏覽器引擎（2026-12-21）
+
+正式站 `version.txt` 為 main `9781958`。從大廳卡片進入，每次先用既有帳號打完一局大廳帳號模式，登出後再到 `#local` 打完一局本機模式：
+
+```
+cd client
+LIVE_ACCOUNTS_FILE=<帳號 JSON> BROWSER=firefox PROD_SHOT_DIR=../docs/screenshots/prod-engines \
+  node e2e/production.acceptance.mjs --entry=card --viewport=desktop --account=login
+```
+
+| 引擎 | 視窗 | 大廳模式（回合，結果，我方／對手格） | 本機模式（回合，結果） | console | 失敗請求 | HTTP≥400 |
+|---|---|---|---|---|---|---|
+| Chromium | 1440 | 9，對手獲勝，17／20 | 11，對手獲勝 | 0 | 1（gstatic 字型 ERR_ABORTED，換頁中止） | 0 |
+| Chromium | 390 | 10，對手獲勝，10／20 | 10，對手獲勝 | 0 | 1（同上） | 0 |
+| Firefox | 1440 | 11，對手獲勝，15／20 | 10，對手獲勝 | 1（Noto Sans TC 字型下載失敗） | 0 | 4（`/logo192.png` 401） |
+| Firefox | 390 | 9，對手獲勝，18／20 | 9，對手獲勝 | 1（同上） | 0 | 4（同上） |
+| WebKit | 1440 | 10，對手獲勝，10／20 | 12，對手獲勝 | 0 | 0 | 0 |
+| WebKit | 390 | 8，對手獲勝，8／20 | 9，對手獲勝 | 0 | 0 | 0 |
+
+`/logo192.png` 401 的原因：`index.html`、`manifest.json` 引用了 `client/public` 沒有的圖示，缺檔請求落到 Worker 的 API 處理器。已改成 Worker 對非 `/api/` 路徑回 404（`server/test/worker.test.js`），並拿掉不存在圖示的引用。
+腳本的出牌是固定規則（依序試前進 3、2、1 格，都不能按才休息，不用技能），所以 12 局都輸給 AI；這是測試腳本的打法，不代表玩家贏不了。
+結算截圖（07 大廳、10 本機）與 JSON 在 `docs/screenshots/prod-engines/`；帳號欄以灰色色塊遮蓋，JSON 不記名稱與 email。
 
 ## VDD 影片
 
